@@ -1,0 +1,211 @@
+<style>
+#pt-mobile-draft { color-scheme:light dark; font-family:Inter,"Segoe UI","Malgun Gothic",sans-serif; color:light-dark(#141820,#eceef2); }
+#pt-mobile-draft * { box-sizing:border-box; }
+#pt-mobile-draft .review { display:flex; flex-wrap:wrap; gap:12px; align-items:end; padding-bottom:20px; padding-right:90px; }
+#pt-mobile-draft .review label { display:grid; gap:6px; flex:1; min-width:190px; font-size:13px; }
+#pt-mobile-draft .review select { width:100%; padding:12px; border:1px solid light-dark(#ccd0d9,#42454e); border-radius:8px; background:light-dark(#fff,#22252d); color:inherit; font:inherit; min-height:44px; }
+#pt-mobile-draft .stage { display:flex; justify-content:center; padding:18px 0; }
+#pt-mobile-draft .phone { --bg:light-dark(#fff,#0f0f0f); --panel:light-dark(#f6f7f9,#1b1b1d); --fg:light-dark(#15171c,#f2f2f2); --muted:light-dark(#636875,#a5a8b2); --line:light-dark(#e5e7eb,#2b2d31); --blue:light-dark(#1e53e5,#6796ff); --button:#2962ff; --up:light-dark(#087e6b,#39c6ac); --down:light-dark(#d5273b,#ff6470); --warn:light-dark(#805300,#e8bb69); width:100%; max-width:402px; background:var(--bg); color:var(--fg); border:1px solid var(--line); border-radius:25px; overflow:hidden; font-size:14px; line-height:1.55; box-shadow:0 14px 45px #00000012; }
+#pt-mobile-draft .phone.dark { color-scheme:dark; }
+#pt-mobile-draft .phone.light { color-scheme:light; }
+#pt-mobile-draft .status { display:flex; justify-content:space-between; padding:16px 24px 8px; font-size:12px; font-weight:600; }
+#pt-mobile-draft .apphead { display:flex; justify-content:space-between; align-items:center; padding:12px 20px 14px; gap:12px; }
+#pt-mobile-draft .brand { display:flex; align-items:center; gap:9px; font-weight:650; font-size:15px; letter-spacing:-.4px; }
+#pt-mobile-draft .mark { display:grid; place-items:center; width:26px; height:26px; border-radius:8px; background:var(--button); color:#fff; font-size:11px; letter-spacing:-.6px; }
+#pt-mobile-draft .connection { font-size:11px; display:flex; align-items:center; gap:5px; color:var(--muted); white-space:nowrap; }
+#pt-mobile-draft .dot { width:6px;height:6px;border-radius:50%;background:var(--up); }
+#pt-mobile-draft .offline .dot { background:var(--warn); }
+#pt-mobile-draft .body { min-height:650px; padding:8px 20px 22px; }
+#pt-mobile-draft .eyebrow { font-size:11px;letter-spacing:1.3px;color:var(--muted);font-weight:600; }
+#pt-mobile-draft h1 { font-size:25px;line-height:1.3;letter-spacing:-1.2px;margin:8px 0 12px;font-weight:650; }
+#pt-mobile-draft h2 { font-size:17px;line-height:1.4;letter-spacing:-.5px;margin:0;font-weight:600; }
+#pt-mobile-draft h3 { font-size:14px;margin:0;font-weight:600; }
+#pt-mobile-draft p { margin:0; }
+#pt-mobile-draft .muted { color:var(--muted); }
+#pt-mobile-draft .small { font-size:12px; }
+#pt-mobile-draft .tiny { font-size:11px; }
+#pt-mobile-draft .big { font-size:34px;letter-spacing:-1.2px;font-weight:600;line-height:1.3;margin:7px 0; font-variant-numeric:tabular-nums; }
+#pt-mobile-draft .up { color:var(--up); }
+#pt-mobile-draft .down { color:var(--down); }
+#pt-mobile-draft .row { display:flex;align-items:center;justify-content:space-between;gap:12px; }
+#pt-mobile-draft .row>div { min-width:0; }
+#pt-mobile-draft .end { text-align:right; }
+#pt-mobile-draft .spaced { margin-top:22px; }
+#pt-mobile-draft .gap { margin-top:12px; }
+#pt-mobile-draft .rule { border:0; border-top:1px solid var(--line); margin:22px 0; }
+#pt-mobile-draft .pill { padding:4px 9px; border:1px solid var(--line);border-radius:5px;color:var(--muted);font-size:11px;white-space:nowrap; }
+#pt-mobile-draft button { font:inherit;cursor:pointer; }
+#pt-mobile-draft button:focus-visible,#pt-mobile-draft input:focus-visible,#pt-mobile-draft textarea:focus-visible { outline:2px solid var(--blue);outline-offset:3px; }
+#pt-mobile-draft .textbutton { border:0;background:none;color:var(--blue);padding:10px 0;min-height:44px;font-size:13px; }
+#pt-mobile-draft .button { display:flex;justify-content:center;align-items:center;gap:8px;width:100%;min-height:48px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--fg);padding:12px;font-weight:600; }
+#pt-mobile-draft .primary { background:var(--button);color:#fff;border-color:var(--button); }
+#pt-mobile-draft .buy { background:#089981;color:#fff;border-color:#089981; }
+#pt-mobile-draft .sell { background:#e53948;color:#fff;border-color:#e53948; }
+#pt-mobile-draft button:disabled { cursor:default;opacity:.43; }
+#pt-mobile-draft .twobuttons { display:grid;grid-template-columns:1fr 1fr;gap:10px; }
+#pt-mobile-draft .tabs { display:flex;border-bottom:1px solid var(--line);gap:24px;margin:14px -20px 22px;padding:0 20px; }
+#pt-mobile-draft .tabs button { background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);padding:12px 0;min-height:46px; }
+#pt-mobile-draft .tabs button.active { border-bottom-color:var(--fg);color:var(--fg);font-weight:600; }
+#pt-mobile-draft .stats { display:grid;grid-template-columns:1fr 1fr;gap:20px 12px;margin-top:22px; }
+#pt-mobile-draft .stats strong { display:block;font-size:17px;font-weight:500;font-variant-numeric:tabular-nums; }
+#pt-mobile-draft .stats span { display:block;color:var(--muted);font-size:12px;margin-bottom:5px; }
+#pt-mobile-draft .stockrow { display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:17px 0; }
+#pt-mobile-draft .stockrow .info { flex:1; }
+#pt-mobile-draft .stockrow button { text-align:left;border:0;background:none;color:var(--fg);padding:0;min-height:44px; }
+#pt-mobile-draft .avatar { display:grid;place-items:center;width:35px;height:35px;border-radius:50%;background:var(--panel);font-size:12px;font-weight:600;flex-shrink:0; }
+#pt-mobile-draft .price { font-size:15px;font-weight:500;font-variant-numeric:tabular-nums; }
+#pt-mobile-draft .banner { border-left:3px solid var(--warn);padding:12px 13px;background:var(--panel);margin:16px 0;font-size:12px; }
+#pt-mobile-draft .banner strong { display:block;font-size:13px;margin-bottom:4px; }
+#pt-mobile-draft .banner.error { border-color:var(--down); }
+#pt-mobile-draft .banner.good { border-color:var(--up); }
+#pt-mobile-draft .field { display:block;margin-top:20px; }
+#pt-mobile-draft .field>span { display:block;color:var(--muted);font-size:12px;margin-bottom:8px; }
+#pt-mobile-draft input,#pt-mobile-draft textarea { width:100%;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:9px;padding:14px;font:inherit;font-size:16px; }
+#pt-mobile-draft textarea { resize:vertical;min-height:86px; }
+#pt-mobile-draft .inputwrap { position:relative; }
+#pt-mobile-draft .inputwrap input { padding-right:42px;font-size:23px;font-variant-numeric:tabular-nums; }
+#pt-mobile-draft .inputwrap em { position:absolute;right:16px;top:18px;font-style:normal;color:var(--muted); }
+#pt-mobile-draft .detailrow { display:flex;justify-content:space-between;gap:16px;padding:9px 0;font-size:13px; }
+#pt-mobile-draft .detailrow span { color:var(--muted); }
+#pt-mobile-draft .detailrow strong { font-weight:500;text-align:right; }
+#pt-mobile-draft .lead { font-size:14px;line-height:1.8;color:var(--muted); }
+#pt-mobile-draft .welcome { padding:42px 0 12px; }
+#pt-mobile-draft .welcome h1 { font-size:30px;line-height:1.5;margin:18px 0; }
+#pt-mobile-draft .steps { display:grid;gap:22px;margin:36px 0; }
+#pt-mobile-draft .step { display:flex;gap:13px;align-items:start; }
+#pt-mobile-draft .stepno { font-size:12px;color:var(--blue);padding-top:2px; }
+#pt-mobile-draft .done { margin:22px 0;display:grid;place-items:center;width:53px;height:53px;background:var(--panel);border-radius:50%;color:var(--up);font-size:24px; }
+#pt-mobile-draft .done.warn { color:var(--warn); }
+#pt-mobile-draft .bottom { display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);padding:8px 5px 12px; }
+#pt-mobile-draft .bottom button { background:none;border:0;color:var(--muted);display:grid;justify-items:center;gap:4px;font-size:10px;min-height:47px;padding:6px 0; }
+#pt-mobile-draft .bottom button.active { color:var(--blue); }
+#pt-mobile-draft .bottom svg { width:20px;height:20px;stroke-width:1.6; }
+#pt-mobile-draft .homebar { height:4px;width:100px;background:var(--fg);border-radius:3px;margin:0 auto 8px;opacity:.6; }
+#pt-mobile-draft .chart { width:100%;height:210px;display:block;margin:16px 0 4px; }
+#pt-mobile-draft .intervals { display:flex;gap:8px;justify-content:space-between;margin:9px 0; }
+#pt-mobile-draft .intervals span { font-size:11px;color:var(--muted);padding:3px; }
+#pt-mobile-draft .intervals .selected { color:var(--blue); }
+#pt-mobile-draft .tradebar { margin-top:22px; }
+#pt-mobile-draft .note { width:100%;max-width:560px;margin:16px auto 0;font-size:12px;color:light-dark(#555d6c,#b1b8c4);line-height:1.8; }
+#pt-mobile-draft .note strong { font-weight:600; }
+#pt-mobile-draft .reviewtag { font-size:11px;color:light-dark(#5b6573,#aeb8c7); }
+#pt-mobile-draft .summary { background:var(--panel);padding:17px;border-radius:10px;margin:18px 0; }
+#pt-mobile-draft .skeleton { background:var(--panel);height:16px;border-radius:4px;margin:12px 0; }
+#pt-mobile-draft .timeline { border-left:1px solid var(--line);margin-left:5px;padding-left:18px; }
+#pt-mobile-draft .event { padding:0 0 24px;position:relative; }
+#pt-mobile-draft .event:before { content:'';position:absolute;left:-23px;top:6px;width:7px;height:7px;border-radius:50%;background:var(--muted); }
+@media(max-width:400px) { #pt-mobile-draft .review { padding-right:0; } #pt-mobile-draft .stage { padding:8px 0; } #pt-mobile-draft .phone { border-radius:15px; } #pt-mobile-draft .body { padding-left:17px;padding-right:17px; } #pt-mobile-draft .tabs { margin-left:-17px;margin-right:-17px;padding-left:17px; } #pt-mobile-draft .big { font-size:30px; } }
+</style>
+<div id="pt-mobile-draft">
+  <div class="review">
+    <label>시나리오<select id="pt-scenario" aria-label="미리 볼 시나리오"></select></label>
+    <label style="flex:0 0 110px;min-width:110px">화면 테마<select id="pt-theme"><option value="dark">다크</option><option value="light">라이트</option></select></label>
+  </div>
+  <div class="reviewtag" id="pt-context"></div>
+  <div class="stage viz-dotted-background"><section class="phone dark" aria-label="Stock Agent 모바일 모의투자 초안"><div class="status"><span>14:32</span><span>LTE · ▰ 82%</span></div><header class="apphead"><div class="brand"><span class="mark">SA</span>Stock Agent</div><span class="connection"><span class="dot"></span><span id="pt-connection">PC 연결됨</span></span></header><div class="body" id="pt-screen" aria-live="polite"></div><nav class="bottom" id="pt-nav" aria-label="서비스 탐색"></nav><div class="homebar"></div></section></div>
+  <div class="note" id="pt-note"></div>
+</div>
+<script>
+(()=>{
+const root=document.getElementById('pt-mobile-draft');
+const screen=root.querySelector('#pt-screen'),selector=root.querySelector('#pt-scenario');
+const cases=[
+ ['연습 시작','welcome','처음 시작하기','UC01 · 진입'],['연습 시작','start','초기 자금 지정','UC01 · 자금 설정'],['연습 시작','restart','새 연습 시작·이전 기록 보존','UC01 · 기존 연습 종료'],
+ ['현황·가격 확인','home','포트폴리오 정상','UC05 · 정상'],['현황·가격 확인','empty','아직 보유 종목 없음','UC05 · 미결정 경계'],['현황·가격 확인','watchlist','매수 가능한 관심 종목','UC02·04 · 대상 확인'],['현황·가격 확인','quote','종목 가격과 매매 진입','UC04 · 정상'],['현황·가격 확인','partial','일부 종목 가격 실패','UC05 · 일부 평가 불가'],['현황·가격 확인','all-failed','전체 가격 실패','UC05 · 미결정 경계'],['현황·가격 확인','quote-failed','현재 가격 조회 실패','UC04 · 실패'],['현황·가격 확인','loading','조회 중','UC04·05 · 로딩'],
+ ['가상 매수','buy','매수 입력','UC02 · 정상 요청'],['가상 매수','buy-busy','가격 재확인·처리 중','UC02 · 처리 중'],['가상 매수','buy-success','매수 완료','UC02 · 성공'],['가상 매수','cash-short','현금 부족','UC02 · 실패'],['가상 매수','price-failed','가격 조회 실패','UC02·03 · 실패'],['가상 매수','stale','오래된 매매 가격','UC02·03 · 실패'],
+ ['가상 매도','sell','일부 수량 매도','UC03 · 부분 매도'],['가상 매도','sell-success','매도 완료','UC03 · 성공'],['가상 매도','quantity-short','처리 시점 보유 수량 부족','UC03 · 실패'],['가상 매도','removed','관심종목에서 삭제된 보유분','UC03·05 · 매도 유지'],
+ ['연습 기록','history','진행·종료 연습 기록','UC06 · 기록 목록'],['연습 기록','trade-detail','체결 내역과 선택적 이유','UC06 · 매매 상세'],['연습 기록','ended','종료 당시 결과','UC06 · 고정 결과'],['연습 기록','ended-history','종료 연습의 체결 내역','UC06 · 종료 연습 내역'],['연습 기록','ended-trade','종료 연습에 매매 요청','UC02·03 · 실패'],
+ ['연결 경계','offline','PC 연결 불가','연결 정책 · 적용 제안'],['연결 경계','unknown','요청 후 연결 끊김·결과 미확인','연결 정책 · 미결정 경계']
+];
+let current='home',theme='dark',backTo='buy',tradeDraft=null,initialDraft=10000000;
+const saved=window.openai?.widgetState?.privateContent;
+if(saved&&cases.some(c=>c[1]===saved.scenario)){current=saved.scenario;theme=saved.theme==='light'?'light':'dark';}
+const b=(text,to,cls='button')=>`<button type="button" class="${cls}" data-go="${to}">${text}</button>`;
+const row=(label,value,cls='')=>`<div class="detailrow"><span>${label}</span><strong class="${cls}">${value}</strong></div>`;
+const banner=(title,detail,cls='')=>`<div class="banner ${cls}"><strong>${title}</strong>${detail}</div>`;
+const title=(en,ko,right='')=>`<div class="row"><div><div class="eyebrow">${en}</div><h1>${ko}</h1></div>${right}</div>`;
+const tabs=(hist=false)=>`<div class="tabs">${b('현황','home',hist?'':'active')}${b('기록','history',hist?'active':'')}</div>`;
+const symbol=(name='삼성전자',code='005930 · KOSPI')=>`<div class="row"><div class="row"><span class="avatar">${name==='삼성전자'?'삼성':'SK'}</span><div><h2>${name}</h2><p class="small muted">${code}</p></div></div><span class="pill">가상 매매</span></div>`;
+function chart(){let bars='',vals=[86,78,85,65,60,68,48,54,46,31,39,29,37,24,18,22,17,13,20,10];vals.forEach((v,i)=>{let x=8+i*13,up=i%3!==0,y=24+v,h=9+(i%4)*5;bars+=`<line x1="${x+3}" y1="${y-7}" x2="${x+3}" y2="${y+h+7}" stroke="var(--${up?'up':'down'})"/><rect x="${x}" y="${y}" width="6" height="${h}" fill="var(--${up?'up':'down'})"/>`});return `<svg class="chart" viewBox="0 0 350 210" role="img" aria-label="예시 가격 흐름: 삼성전자, 11월 10일부터 16일까지. 실제 시장 데이터가 아닙니다."><g stroke="var(--line)" stroke-width=".7"><line x1="0" y1="30" x2="277" y2="30"/><line x1="0" y1="80" x2="277" y2="80"/><line x1="0" y1="130" x2="277" y2="130"/></g>${bars}<line x1="0" y1="54" x2="277" y2="54" stroke="var(--up)" stroke-width=".8" stroke-dasharray="3 3"/><g fill="var(--muted)" font-family="inherit" font-size="10"><text x="283" y="33">76,000</text><text x="283" y="83">74,000</text><text x="283" y="133">72,000</text><text x="8" y="195">11/10</text><text x="125" y="195">11/13</text><text x="235" y="195">11/16</text></g><rect x="279" y="44" width="64" height="20" rx="3" fill="var(--up)"/><text x="285" y="58" fill="var(--bg)" font-family="inherit" font-size="11">75,000</text></svg>`;}
+function holding(name,shares,price,pnl,failed=false,removed=false){return `<div class="stockrow"><span class="avatar">${name==='삼성전자'?'삼성':'SK'}</span><div class="info">${b(`<strong>${name}</strong><br><span class="small muted">${shares}주${removed?' · 관심 해제':''}</span>`,removed?'removed':'quote','')}<p class="tiny muted">${failed?'가격을 확인하지 못했어요':`가격 ${name==='삼성전자'?'75,000':'200,000'}원 · 기준 14:32:05`}</p></div><div class="end"><p class="tiny muted">${current==='watchlist'?'종목 가격':'평가액'}</p><p class="price">${failed?'확인 불가':price+'원'}</p><p class="small ${failed?'muted':pnl[0]==='+'?'up':'down'}">${failed?'평가 불가':pnl+'원'}</p></div></div>`;}
+function portfolio(kind){let partial=kind==='partial',all=kind==='all-failed',empty=kind==='empty',bad=partial||all;return title('PAPER TRADING','내 투자 연습',b('새 연습','restart','textbutton'))+tabs()+`<div class="row"><span class="small muted">연습 03 · 진행 중</span><span class="pill">가상 자금 · KRW</span></div><div class="spaced"><p class="small muted">전체 자산 평가액</p><div class="big">${bad?'계산 불가':empty?'10,000,000':'10,150,000'}${bad?'':'<span class="small muted"> 원</span>'}</div><p class="small ${bad?'muted':'up'}">${bad?'총 평가손익 계산 불가 · 가격 미확인':empty?'아직 매매 내역이 없어요':'평가손익 +50,000원'}</p></div><div class="stats"><div><span>보유 현금</span><strong>${empty?'10,000,000':'7,650,000'}원</strong></div><div><span>보유 주식 평가액</span><strong>${bad?'계산 불가':empty?'—':'2,500,000원'}</strong></div><div><span>누적 실현손익</span><strong>${empty?'0':'+100,000'}원</strong></div><div><span>초기 가상 자금</span><strong>10,000,000원</strong></div></div>${bad?banner(all?'보유 종목 가격을 확인하지 못했어요':'일부 종목을 평가할 수 없어요','현금과 보유 정보는 확인할 수 있어요. 누락된 종목을 제외해 전체 금액을 표시하지 않아요.'):''}<hr class="rule"><div class="row"><h2>보유 종목 <span class="muted">${empty?'0':'2'}</span></h2>${b(bad?'가격 다시 조회':'종목 찾아 매수',bad?'home':'watchlist','textbutton')}</div>${empty?`<div class="welcome"><h2>첫 판단을 시작해 보세요</h2><p class="lead gap">관심 종목에서 매수할 종목을 골라보세요.</p>${b('관심 종목 보기','watchlist','button primary spaced')}</div>`:holding('삼성전자',20,'1,500,000','+100,000',all)+holding('SK하이닉스',5,'1,000,000','−50,000',bad)}${bad?b('가격 다시 조회','home','button spaced'):''}<p class="tiny muted spaced">평가손익은 보유분의 현재 평가 결과예요.<br>누적 실현손익은 이미 현금에 반영되어 있어요.</p>`;}
+function trade(sell=false,kind=''){let shortage=kind==='cash-short',qtyshort=kind==='quantity-short',busy=kind==='buy-busy';return `<div class="row">${b('‹ '+(sell?'보유 종목':'관심 종목'),sell?'home':'watchlist','textbutton')}<span class="small muted">${sell?'가상 매도':'가상 매수'}</span></div>`+symbol()+`<div class="twobuttons spaced">${b('매수','buy',`button ${sell?'':'buy'}`)}${b('매도','sell',`button ${sell?'sell':''}`)}</div><div class="spaced"><div class="row"><p class="small muted">참고 가격</p><span class="tiny muted">가격 기준 14:32:05</span></div><div class="big">75,000 <span class="small muted">원</span></div></div><label class="field"><span>${sell?'매도':'매수'} 수량</span><div class="inputwrap"><input id="pt-qty" aria-label="${sell?'매도':'매수'} 수량" inputmode="numeric" value="${shortage?'110':sell?'5':'10'}" ${busy?'disabled':''}><em>주</em></div></label><div class="row gap"><p class="small muted">${sell?'보유 수량 20주':'사용 가능한 현금 7,650,000원'}</p>${sell?b('전량','sell-all','textbutton'):''}</div>${shortage?banner('현금이 부족해 매수하지 못했어요','참고 금액이 사용 가능한 현금을 초과해요. 수량을 조정해 주세요.','error'):qtyshort?banner('보유 수량이 변경되어 매도하지 못했어요','요청을 처리할 때 보유 수량이 부족했어요. 최신 보유 정보를 확인해 주세요.','error'):''}<hr class="rule">${row('참고 금액',`<span id="pt-subtotal">${shortage?'8,250,000':sell?'375,000':'750,000'}</span>원`)}<p class="tiny muted">표시 가격 × 입력 수량 기준이에요.<br>매매 요청 시 가격을 다시 확인해요.</p><label class="field"><span>${sell?'매도':'매수'} 이유 <span class="muted">· 선택</span></span><textarea id="pt-reason" aria-label="${sell?'매도':'매수'} 이유" placeholder="이 판단을 나중에 돌아볼 수 있도록" ${busy?'disabled':''}>${sell?'일부 수익을 확보하고 나머지는 지켜보기':''}</textarea></label>${busy?banner('가격을 다시 확인하고 있어요','아직 완료된 매수로 표시하지 않아요.'):''}<button class="button ${sell?'sell':'buy'} spaced" type="button" ${busy?'disabled':''} data-go="${sell?'sell-success':'buy-busy'}">${busy?'매수 처리 중…':sell?'가상 매도하기':'가상 매수하기'}</button>`;}
+function success(sell=false){const q=tradeDraft?.quantity??(sell?5:10),reason=tradeDraft?.reason??(sell?'일부 수익을 확보하고 나머지는 지켜보기':'');return `<div class="done">✓</div>`+title('COMPLETED',sell?'가상 매도했어요':'가상 매수했어요')+`<p class="lead">완료된 체결 내역을 연습 기록에 남겼어요.</p><div class="summary">${symbol()}<hr class="rule">${row('체결 수량',q+'주')}${row('체결 가격','75,000원')}${row('체결 금액',(q*75000).toLocaleString('en-US')+'원')}${row('체결 시각','2026.11.16 14:32:08')}</div><h3 class="spaced">${sell?'매도':'매수'} 이유</h3><p class="lead gap" id="pt-result-reason"></p>${b('내 포트폴리오 보기','home','button primary spaced')}${b('체결 기록 보기','trade-detail','button gap')}`;}
+const notes={
+welcome:'추천 동선: 연습 시작 → 관심종목 → 가격 확인·매수 → 현황 → 매도 → 기록. 하단 모의투자 탭 추가는 UI 제안입니다.',
+start:'초기 금액의 범위·최소 단위는 미정입니다. 입력 예시는 정책 확정이 아닙니다. 시작 후 금액 변경·추가 입금 불가는 기존 합의입니다.',
+restart:'이전 연습 종료·기록 보존·자동 청산 안 함은 합의 사항입니다. 종료 평가 실패 시 새 연습을 어떻게 처리할지는 미정이며 이 초안은 성공 예시만 연결합니다.',
+home:'예시 자산: 현금 765만 + 보유 평가 250만 = 전체 1,015만. 누적 실현손익 10만은 다시 더하지 않습니다. 종목별 평가손익 합은 +5만입니다.',
+empty:'보유 없음의 평가 합계를 0으로 제공할지 아직 미정입니다. 초안은 현금만 보이는 배치 후보이며 도메인 반환 계약을 확정하지 않습니다.',
+watchlist:'매수 대상은 본인의 현재 관심 종목 중 국내 주식입니다. 매수 자격의 최종 검증 위치는 미정이며 UI의 후보 제한만으로 검증을 대신하지 않습니다.',
+quote:'가격과 기준 시각을 함께 표시합니다. 캔들은 모양 확인용 예시이며 실제 시장 자료가 아닙니다. 차트 탭과 모의투자 간 종목 맥락 공유는 제안입니다.',
+partial:'합의 반영: 실패 종목의 가격·평가값은 확인 불가, 전체 평가값 3개는 계산 불가. 현금·수량·누적 실현손익과 성공 종목 평가값은 유지합니다.',
+'all-failed':'전체 가격 실패의 표현 후보입니다. 일부 실패 합의를 확장한 검토 화면이며 전체 실패 정책을 확정하지 않습니다.',
+buy:'참고 금액은 가격 × 수량의 단순 예시이며 최종 현금 차감액이 아닙니다. 수수료·세금·체결 방식·가격 변경 재확인은 미정입니다. 수량 단위도 확정하지 않습니다.',
+'buy-busy':'처리 중 화면 후보입니다. 초안 확인용으로 잠시 후 고정 성공 예시로 전환합니다. 실제 주문·잔고 계산은 수행하지 않습니다. 중복 요청 보장 방식은 미정입니다.',
+'buy-success':'완료 응답의 종목·수량·가격·체결 시각을 표시합니다. 가격 기준 시각과 체결 시각은 다릅니다. 예시 금액은 비용 반영 규칙을 뜻하지 않습니다.',
+'cash-short':'현금 부족 시 자산 변경·성공 기록 없음은 합의 사항입니다. 사용자가 수량을 고쳐 다시 요청하는 배치를 검토합니다.',
+'price-failed':'가격 실패 시 연습에 매매를 요청하지 않고 실패 이유·재시도 안내를 제공한다는 합의를 반영합니다. 재시도는 새 가격 조회이며 자동 매매 재전송을 뜻하지 않습니다.',
+stale:'가격 조회기의 최신성 실패를 표현합니다. 허용 최신성 시간값은 표시하지 않습니다. 표시하는 과거 시각은 설명용입니다.',
+sell:'부분 매도는 합의 사항입니다. UI 입력은 표시된 보유 수량으로 제한하고 처리 시 자산이 다시 검증합니다. 소수점·거래 단위·원가 계산은 미정입니다.',
+'sell-success':'완료된 매도 사실만 보여줍니다. 매도별 실현손익을 결과에 포함할지 미정이므로 이 응답에서 새로 계산하지 않습니다.',
+'quantity-short':'표시 수량과 처리 시점 보유 수량이 다를 수 있습니다. 자산 변경·성공 기록 없이 실패하고 보유 정보를 다시 확인하게 합니다.',
+removed:'관심종목 해제 후에도 보유·기록·가격 조회·매도는 유지합니다. 추가 매수는 재등록 후 가능하며 UI의 재등록 동선은 제안입니다.',
+history:'UC06 정보 배치 초안입니다. 연습 목록과 해당 연습의 체결 내역을 구분하며 새 기록 엔티티·저장 구조를 추가하는 제안이 아닙니다.',
+'trade-detail':'선택적으로 남긴 이유와 완료된 체결 사실을 함께 보여줍니다. 매매 이유 입력·연결·보존의 구현 협력은 아직 미정입니다.',
+ended:'종료 연습의 자산·평가 결과는 당시 보존 값으로 고정합니다. 현재 가격 재조회나 자동 청산으로 바꾸지 않습니다. 표시 시각·수치는 예시입니다.',
+'ended-trade':'종료된 연습은 매매할 수 없음을 보여주는 예외 초안입니다. 실패 요청을 완료 체결로 남기지 않습니다.',
+offline:'PC 연결 불가 시 새 매매 차단의 적용 제안입니다. 모의투자 현황·기록의 모바일 보관 범위는 미정이므로 잔고를 임의로 캐시해 표시하지 않습니다.',
+unknown:'요청을 보낸 뒤 응답 전에 연결이 끊기면 실패·미체결로 단정할 수 없습니다. 자동 재전송을 하지 않고 결과 확인을 유도하는 제안이며 요청 식별·중복 방지는 미정입니다.',
+'quote-failed':'사용자가 가격 확인을 목적으로 조회했을 때의 실패 화면 후보입니다. 매매 요청 실패와 분리하고 재조회를 제공합니다. 오래된 평가 가격의 표시 정책은 미정입니다.',
+'ended-history':'선택한 종료 연습의 내역을 유지한 채 조회합니다. 종료 결과와 과거 체결은 같은 연습에 속하며 현재 연습으로 바뀌지 않습니다.',
+loading:'화면을 여는 동안의 조회 상태 후보입니다. 자동 갱신 간격·시작/중단·오래된 평가 가격 정책은 이 초안에서 정하지 않습니다.'
+};
+function content(id){switch(id){
+ case 'welcome':return `<div class="welcome"><span class="pill">PAPER TRADING · 가상 자금</span><h1>내 판단으로 투자하고,<br>결과를 돌아보세요.</h1><p class="lead">실제 돈 없이 현재 시장을 따라가며<br>나만의 투자 연습을 시작해 보세요.</p><div class="steps"><div class="step"><span class="stepno">01</span><div><h3>연습할 자금을 직접 정해요</h3><p class="small muted">하나의 연습에서 여러 종목을 운용해요.</p></div></div><div class="step"><span class="stepno">02</span><div><h3>관심 종목으로 매매를 판단해요</h3><p class="small muted">국내 주식을 보유 현금 범위에서 매수해요.</p></div></div><div class="step"><span class="stepno">03</span><div><h3>이유와 결과를 함께 돌아봐요</h3><p class="small muted">매매 이유는 남기고 싶을 때만 적어요.</p></div></div></div>${b('투자 연습 시작하기','start','button primary')}</div>`;
+ case 'start':return title('NEW PRACTICE','연습 자금을 정해 주세요')+`<p class="lead">이 금액으로 여러 종목을 매매하며<br>하나의 투자 연습을 이어가요.</p><label class="field"><span>초기 가상 자금</span><div class="inputwrap"><input id="pt-initial" inputmode="numeric" value="10000000" aria-label="초기 가상 자금"><em>원</em></div></label><div class="summary"><h3>시작 전에 확인해 주세요</h3><p class="small muted gap">연습을 시작한 뒤에는 초기 금액을 바꾸거나 자금을 추가할 수 없어요.</p><p class="small muted gap">새 연습을 시작하면 이전 연습은 종료되고 기록은 남아요.</p></div>${b('이 자금으로 연습 시작','empty','button primary spaced')}`;
+ case 'restart':return title('NEW PRACTICE','새 연습을 시작할까요?')+`<p class="lead">진행 중인 연습 03이 종료돼요.<br>지금까지의 매매와 종료 당시 결과는 남아요.</p><div class="summary">${row('현재 연습','연습 03 · 진행 중')}${row('시작일','2026.11.02')}${row('초기 자금','10,000,000원')}</div>${banner('보유 주식을 자동 매도하지 않아요','종료 당시 자산과 평가 결과를 보존해요.')}<label class="field"><span>새 연습의 초기 가상 자금</span><div class="inputwrap"><input id="pt-initial" inputmode="numeric" value="10000000" aria-label="새 연습의 초기 가상 자금"><em>원</em></div></label>${b('이전 연습 종료하고 새로 시작','empty','button primary spaced')}${b('현재 연습 계속하기','home','button gap')}`;
+ case 'home':case 'empty':case 'partial':case 'all-failed':return portfolio(id);
+ case 'watchlist':return title('WATCHLIST','관심 종목',`<span class="pill">국내 주식</span>`)+`<p class="small muted">현재 관심 종목에서 매수할 종목을 골라보세요.</p><div class="spaced">${holding('삼성전자',20,'75,000','+800')}${holding('SK하이닉스',5,'200,000','−2,000')}</div><p class="tiny muted spaced">각 행의 금액은 종목 가격과 등락 예시예요.<br>AI 분석을 실행하지 않아도 가격을 확인할 수 있어요.</p>${b('내 포트폴리오 보기','home','button spaced')}`;
+ case 'quote':return `<div class="row">${b('‹ 관심 종목','watchlist','textbutton')}<span class="pill">예시 시세</span></div>`+symbol()+`<div class="spaced"><div class="big">75,000 <span class="small muted">KRW</span></div><p class="up small">+800 (+1.08%)</p><p class="tiny muted gap">가격 기준 2026.11.16 14:32:05</p></div>${chart()}<div class="intervals"><span>1일</span><span class="selected">1주</span><span>1개월</span><span>3개월</span><span>1년</span></div><hr class="rule">${row('현재 보유','20주')}${row('보유분 총 취득 원가','1,400,000원')}${b('공통 분석 확인','analysis','textbutton')}<div class="twobuttons tradebar">${b('가상 매수','buy','button buy')}${b('가상 매도','sell','button sell')}</div>`;
+ case 'buy':case 'cash-short':case 'buy-busy':return trade(false,id);
+ case 'sell':case 'quantity-short':return trade(true,id);
+ case 'buy-success':return success(false);
+ case 'sell-success':return success(true);
+ case 'price-failed':case 'stale':return `<div class="done warn">!</div>`+title('PRICE UNAVAILABLE','매매하지 못했어요')+symbol()+banner(id==='stale'?'매매에 사용할 만큼 최신인 가격이 아니에요':'현재 가격을 확인하지 못했어요',id==='stale'?'가격 기준 2026.11.16 13:10:00<br>가격을 다시 확인한 뒤 요청해 주세요.':'시세 연결을 확인하고 다시 조회해 주세요.','error')+`<div class="summary"><p>가상 자산은 변경되지 않았어요.</p><p class="small muted gap">완료된 매매 기록도 남기지 않았어요.</p></div>${b('가격 다시 확인','quote','button primary spaced')}${b('입력으로 돌아가기',backTo,'button gap')}`;
+ case 'removed':return title('HOLDING','보유 종목')+symbol()+banner('관심 종목에서 삭제된 종목이에요','보유분은 그대로 남아 있어요. 가격 확인과 매도는 계속할 수 있어요.')+`<div class="big spaced">75,000 <span class="small muted">원</span></div><p class="tiny muted">가격 기준 14:32:05</p><hr class="rule">${row('보유 수량','20주')}${row('보유분 총 취득 원가','1,400,000원')}${row('평가손익','+100,000원','up')}<div class="twobuttons spaced"><button class="button" disabled>추가 매수 불가</button>${b('가상 매도','sell','button sell')}</div>${b('관심 종목에 다시 등록','register','button gap')}<p class="small muted spaced">다시 매수하려면 관심 종목에 등록해 주세요.</p>`;
+ case 'history':return title('PRACTICE RECORDS','내 투자 연습')+tabs(true)+`<div class="row"><h2>연습 03</h2><span class="pill">진행 중</span></div><p class="small muted gap">2026.11.02 시작 · 초기 10,000,000원</p><hr class="rule"><div class="row"><h3>최근 체결 내역</h3><span class="tiny muted">완료된 매매</span></div><div class="timeline spaced"><div class="event"><div class="row"><h3>삼성전자 <span class="up">매수</span></h3><span>10주</span></div><p class="small muted">75,000원 · 11.16 14:32:08</p>${b('이유와 체결 상세 보기','trade-detail','textbutton')}</div><div class="event"><div class="row"><h3>SK하이닉스 <span class="down">매도</span></h3><span>2주</span></div><p class="small muted">205,000원 · 11.13 10:15:24</p><p class="small muted gap">기록한 이유 없음</p></div></div><hr class="rule"><h2>종료된 연습</h2><div class="stockrow"><div class="info"><h3>연습 02</h3><p class="small muted">10.19 – 11.01 · 종료 당시 결과</p></div>${b('기록 보기','ended','textbutton')}</div>${b('새 연습 시작','restart','button spaced')}`;
+ case 'trade-detail':return title('EXECUTION RECORD','매매 기록')+`<span class="pill">연습 03 · 완료된 가상 매수</span><div class="spaced">${symbol()}</div><hr class="rule">${row('체결 수량','10주')}${row('체결 가격','75,000원')}${row('체결 금액','750,000원')}${row('체결 시각','2026.11.16 14:32:08')}<hr class="rule"><h2>판단한 이유</h2><p class="lead gap">분석에서 확인한 흐름을 실제 가격 변화와 비교해 보고 싶었다.</p><p class="tiny muted spaced">매수할 때 선택적으로 남긴 이유예요.</p>${b('전체 기록 보기','history','button spaced')}`;
+ case 'ended':return title('FINISHED PRACTICE','연습 02',`<span class="pill">종료</span>`)+`<p class="small muted">2026.10.19 – 11.01</p><div class="banner"><strong>종료 당시 보존된 결과예요</strong>이후 시장 가격으로 다시 평가하지 않아요.</div><p class="small muted spaced">종료 당시 전체 자산 평가액</p><div class="big">10,150,000 <span class="small muted">원</span></div><div class="stats"><div><span>현금</span><strong>7,650,000원</strong></div><div><span>보유 평가액</span><strong>2,500,000원</strong></div><div><span>평가손익</span><strong>+50,000원</strong></div><div><span>누적 실현손익</span><strong>+100,000원</strong></div></div><p class="tiny muted spaced">종료 기준 2026.11.01 15:20<br>삼성전자 가격 기준 15:19:55 · SK하이닉스 15:19:58</p><hr class="rule"><h2>종료 당시 보유</h2>${row('삼성전자','20주 · 1,500,000원')}${row('SK하이닉스','5주 · 1,000,000원')}<p class="small muted gap">보유분을 자동 매도하지 않고 종료했어요.</p>${b('체결 내역 보기','ended-history','button spaced')}${b('현재 연습으로','home','button primary gap')}`;
+ case 'ended-trade':return `<div class="done warn">!</div>`+title('PRACTICE FINISHED','종료된 연습이에요')+`<p class="lead">이 연습에는 새 매매를 반영할 수 없어요.<br>종료 당시 기록과 결과는 확인할 수 있어요.</p>${b('종료 기록 확인','ended','button spaced')}${b('진행 중인 연습 보기','home','button primary gap')}`;
+ case 'offline':return title('CONNECTION','PC에 연결할 수 없어요')+banner('새 매매를 진행할 수 없어요','PC가 켜져 있고 서비스에 연결되어 있는지 확인해 주세요.')+`<div class="summary"><h3>연결을 확인한 뒤 계속해 주세요</h3><p class="small muted gap">요청을 보관했다가 연결 시 자동 실행하지 않아요.</p></div><div class="twobuttons spaced"><button class="button" disabled>가상 매수</button><button class="button" disabled>가상 매도</button></div>${b('연결 다시 확인','home','button primary spaced')}<p class="small muted spaced">연결 후 최신 현황을 다시 확인해요.</p>`;
+ case 'unknown':return `<div class="done warn">?</div>`+title('CHECK RESULT','매매 결과를 확인 중이에요')+`<p class="lead">요청 후 PC 연결이 끊어져<br>완료 여부를 확인하지 못했어요.</p>${banner('같은 요청을 자동으로 다시 보내지 않아요','연결이 돌아오면 먼저 체결 내역을 확인해 주세요.')}<div class="summary">${row('요청 내용','삼성전자 · 가상 매수')}${row('요청 수량','10주')}${row('상태','완료 여부 미확인')}</div>${b('연결 후 체결 내역 확인','history','button primary spaced')}`;
+ case 'quote-failed':return title('PRICE UNAVAILABLE','현재 가격을 확인할 수 없어요')+symbol()+banner('시세를 가져오지 못했어요','가격을 다시 확인한 뒤 매매해 주세요.','error')+'<div class="twobuttons spaced"><button class="button" disabled>가상 매수</button><button class="button" disabled>가상 매도</button></div>'+b('가격 다시 조회','quote','button primary spaced')+b('관심 종목으로','watchlist','button gap');
+ case 'ended-history':return title('FINISHED PRACTICE','연습 02의 체결 내역')+'<span class="pill">종료 · 2026.10.19 – 11.01</span><div class="timeline spaced"><div class="event"><div class="row"><h3>삼성전자 <span class="up">매수</span></h3><span>20주</span></div><p class="small muted">70,000원 · 10.21 10:12:04</p><p class="small muted gap">기록한 이유 없음</p></div><div class="event"><div class="row"><h3>SK하이닉스 <span class="up">매수</span></h3><span>5주</span></div><p class="small muted">210,000원 · 10.23 13:04:12</p><p class="small muted gap">관심 종목의 흐름을 관찰해 보기</p></div></div>'+b('종료 당시 결과 보기','ended','button primary spaced')+b('연습 목록으로','history','button gap');
+ case 'loading':return title('PAPER TRADING','현황을 확인하고 있어요')+tabs()+`<p class="small muted">자산 현황과 보유 종목 가격을 가져오고 있어요.</p><div class="skeleton spaced" style="height:40px;width:70%"></div><div class="skeleton" style="width:45%"></div><hr class="rule"><div class="skeleton" style="height:60px"></div><div class="skeleton" style="height:60px"></div>${b('조회 예시 완료','home','button spaced')}`;
+ default:return portfolio('home');}}
+function icon(name){return `<i data-lucide="${name}" aria-hidden="true"></i>`;}
+let timer;
+function remember(){window.openai?.setWidgetState?.({modelContent:{scenario:current,theme},privateContent:{scenario:current,theme}})?.catch(()=>{});}
+function render(){clearTimeout(timer);const entry=cases.find(c=>c[1]===current);selector.value=current;root.querySelector('#pt-theme').value=theme;root.querySelector('.phone').className='phone '+theme+(current==='offline'||current==='unknown'?' offline':'');root.querySelector('#pt-connection').textContent=current==='offline'?'PC 연결 불가':current==='unknown'?'연결 끊김':'PC 연결됨';root.querySelector('#pt-context').textContent=(entry?entry[3]:'UI 연결 제안')+' · UI·UX 초안 · 독립 상태 예시';screen.innerHTML=content(current);if(current==='buy-success'||current==='sell-success'){root.querySelector('#pt-result-reason').textContent=tradeDraft?.reason||(current==='sell-success'&&tradeDraft===null?'일부 수익을 확보하고 나머지는 지켜보기':'기록한 이유 없음');}if(current==='empty'){const values=screen.querySelectorAll('.big,.stats strong');if(initialDraft!==10000000){values[0].innerHTML=initialDraft.toLocaleString('en-US')+'<span class="small muted"> 원</span>';values[1].textContent=initialDraft.toLocaleString('en-US')+'원';values[4].textContent=initialDraft.toLocaleString('en-US')+'원';}}root.querySelector('#pt-note').innerHTML='<strong>설계 검토 메모</strong><br>'+(notes[current]||'');let active=current==='watchlist'?'watchlist':current==='quote'?'quote':'home';root.querySelector('#pt-nav').innerHTML=[['list','관심종목','watchlist'],['chart-candlestick','차트','quote'],['sparkles','AI 브리핑','analysis'],['briefcase-business','모의투자','home']].map(([i,l,to])=>b(icon(i)+`<span>${l}</span>`,to,((to==='home'&&active==='home')||to===active)?'active':'')).join('');if(globalThis.lucide)lucide.createIcons({attrs:{width:20,height:20}});if(current==='buy-busy')timer=setTimeout(()=>go('buy-success'),1600);}
+function go(id){if(current==='sell'||current==='quantity-short')backTo='sell';else if(current==='buy'||current==='cash-short')backTo='buy';if(id==='sell-all'){const q=root.querySelector('#pt-qty');if(q){q.value='20';updateQuantity()}return;}if(id==='analysis'){root.querySelector('#pt-note').innerHTML='<strong>연결 동선 제안</strong><br>같은 종목의 기존 공통 분석으로 이동합니다. 분석 결과의 소유·공유 범위는 유지합니다.';return;}if(id==='register'){root.querySelector('#pt-note').innerHTML='<strong>재등록 동선 제안</strong><br>기존 관심 종목 등록 절차로 연결한 뒤 매수할 수 있습니다. 이 초안에서 실제 등록은 하지 않습니다.';return;}current=id;render();remember();}
+function updateQuantity(){const q=root.querySelector('#pt-qty'),sub=root.querySelector('#pt-subtotal');if(!q||!sub)return;let raw=q.value.trim(),n=Number(raw);if(!/^\d+$/.test(raw)||!Number.isSafeInteger(n)||n<=0){sub.textContent='—';return;}if((current==='sell'||current==='quantity-short')&&n>20){q.value='20';n=20;}sub.textContent=(n*75000).toLocaleString('en-US');}
+root.addEventListener('click',e=>{const a=e.target.closest('button[data-go]');if(!a||a.disabled)return;if(a.dataset.go==='buy-busy'){const q=root.querySelector('#pt-qty');if(!q||!/^\d+$/.test(q.value)||Number(q.value)<=0){root.querySelector('#pt-note').textContent='수량 유효성 규칙은 미정입니다. 이 초안에서는 양의 정수 예시로 화면 동작만 확인합니다.';return;}if(Number(q.value)*75000>7650000){go('cash-short');return;}}go(a.dataset.go)});
+root.addEventListener('input',e=>{if(e.target.id==='pt-qty')updateQuantity()});
+root.addEventListener('click',e=>{
+ const button=e.target.closest('button[data-go]');if(!button||button.disabled)return;
+ if(button.dataset.go==='buy-busy'||button.dataset.go==='sell-success'){
+   const q=root.querySelector('#pt-qty');if(q)tradeDraft={quantity:Number(q.value),reason:root.querySelector('#pt-reason')?.value||''};
+ }
+ if(button.dataset.go==='empty'){
+   const input=root.querySelector('#pt-initial');if(input&&Number(input.value)>0)initialDraft=Number(input.value);
+ }
+},true);
+
+selector.addEventListener('change',()=>{tradeDraft=null;initialDraft=10000000;go(selector.value)});root.querySelector('#pt-theme').addEventListener('change',e=>{theme=e.target.value;render();remember()});
+let group;for(const c of cases){if(!group||group.label!==c[0]){group=document.createElement('optgroup');group.label=c[0];selector.append(group)}const o=document.createElement('option');o.value=c[1];o.textContent=c[2];group.append(o)}
+window.addEventListener('openai:set_globals',e=>{const s=e.detail?.globals?.widgetState?.privateContent;if(s&&cases.some(c=>c[1]===s.scenario)){current=s.scenario;theme=s.theme==='light'?'light':'dark';render()}});
+render();
+if(globalThis.Tweak){const design={radius:25};const tweak=new Tweak({container:root.querySelector('.phone'),onChange:()=>{root.querySelector('.phone').style.borderRadius=design.radius+'px'}});tweak.addSlider(design,'radius',{label:'화면 모서리',min:0,max:32,unit:'px'});}
+})();
+</script>
