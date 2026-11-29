@@ -67,6 +67,7 @@ export interface NotificationConnection {
 }
 
 export interface WebApi {
+  quote(symbol: string, signal?: AbortSignal): Promise<QuoteView>;
   session(): Promise<Session>;
   login(signal?: AbortSignal): Promise<Session>;
   logout(): Promise<void>;
@@ -174,6 +175,11 @@ export function createApi(options: ApiOptions = {}): WebApi {
   const makeProof = options.makeProof ?? defaultProof;
 
   return {
+    async quote(symbol, signal) {
+      return expectJson<QuoteView>(await request(`/stocks/${encodeURIComponent(symbol)}/quote`, {
+        credentials: 'same-origin', cache: 'no-store', signal,
+      }));
+    },
     async session() {
       const response = await request('/auth/web/session', { credentials: 'same-origin' });
       return expectJson<Session>(response);
@@ -328,4 +334,15 @@ export function createApi(options: ApiOptions = {}): WebApi {
       if (!response.ok) throw new ApiError(response.status);
     },
   };
+}
+
+export interface QuoteView {
+  symbol: string;
+  observation: { symbol: string; price: string; currency: string; source: string; venue: string;
+    kind: 'minute_bar' | 'daily_close'; price_time: string | null; session_date: string;
+    adjustment: string; finality: 'unknown' } | null;
+  refresh_state: 'success' | 'failure' | 'unavailable'; reason: string | null;
+  market_state: string; freshness: string; reconfirm_delayed: boolean;
+  confirmed_at: string | null; evaluated_at: string; next_refresh_at: string | null;
+  manual_after: string | null; session_open: string | null; session_close: string | null;
 }

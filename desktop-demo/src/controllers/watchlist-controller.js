@@ -12,6 +12,7 @@ function createWatchlistController({ backend, renderScreen, showToast, showView,
     if (!state.stocks.some((stock) => stock.symbol === state.selectedSymbol)) {
       state.selectedSymbol = state.stocks[0]?.symbol || null;
     }
+    renderScreen();
     if (state.selectedSymbol) {
       await loadSelectedAnalysis();
     } else {
@@ -26,8 +27,8 @@ function createWatchlistController({ backend, renderScreen, showToast, showView,
     state.selectedAnalysis = null;
     state.analysisHistory = [];
     renderScreen();
-    await loadSelectedAnalysis();
     showView("analysis-view");
+    await loadSelectedAnalysis();
   }
 
   async function deleteWatchlistItem(symbol) {

@@ -10,6 +10,7 @@ const {
 const backend = createBackendService();
 const auth = window.desktop?.auth || null;
 const noop = () => {};
+let quotePanel = null;
 const controllerRefs = { selectStock: noop, deleteWatchlistItem: noop, selectAnalysis: noop, deleteAlertCondition: noop };
 
 document.querySelector("#app").innerHTML = AppRoot();
@@ -20,7 +21,7 @@ function buildApplicationShell() {
   applicationView.innerHTML = AppShell(`
     <div class="view-stack">
       <section id="watchlist-view" class="app-view">${WatchlistPanel()}</section>
-      <section id="analysis-view" class="app-view" hidden>${AnalysisOverview()}</section>
+      <section id="analysis-view" class="app-view" hidden>${window.StockAgent.QuotePanel()}${AnalysisOverview()}</section>
       <section id="history-view" class="app-view" hidden><div class="analysis-workspace">${AnalysisHistoryPanel()}</div></section>
       <section id="alerts-view" class="app-view" hidden><div class="analysis-workspace">${AlertConditionsPanel()}</div></section>
       <section id="briefing-view" class="app-view" hidden>${BriefingPanel()}</section>
@@ -29,6 +30,7 @@ function buildApplicationShell() {
 }
 
 function resetApplication() {
+  quotePanel?.dispose(); quotePanel = null;
   state.stocks = [];
   state.selectedSymbol = null;
   state.selectedAnalysis = null;
@@ -41,6 +43,7 @@ function resetApplication() {
 buildApplicationShell();
 
 function renderScreen() {
+  quotePanel?.update(state.selectedSymbol, state.selectedAnalysis);
   const stock = selectedStockView();
   renderWatchlist(state.stocks, state.selectedSymbol, controllerRefs.selectStock, controllerRefs.deleteWatchlistItem);
   renderAnalysis(stock, state.selectedAnalysis || emptyAnalysis(stock.symbol));
@@ -54,6 +57,8 @@ function updateAccountMenu(account) {
 }
 
 async function initializeApplication(account) {
+  quotePanel?.dispose();
+  quotePanel = window.StockAgent.createQuotePanel({ backend });
   const analysisController = createAnalysisController({ backend, renderScreen, showToast, showDialog, showView });
   const watchlistController = createWatchlistController({
     backend, renderScreen, showToast, showView,

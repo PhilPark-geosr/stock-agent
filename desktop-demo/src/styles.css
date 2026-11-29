@@ -385,3 +385,16 @@ h1 { margin: 0; font-size: 27px; letter-spacing: -.6px; }
 .security-results button:disabled { opacity: .6; }
 .add-symbol-form, .alert-condition-form { flex-wrap: wrap; }
 #catalog-security-picker, #watchlist-security-picker { flex-basis: 100%; width: 100%; }
+
+.quote-panel { padding: 24px; margin: 20px 0; background: #fff; border: 1px solid #cbd9d3; border-radius: 18px; color: #19352d; }
+.quote-heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.quote-heading h2 { font-size: 1.3rem; margin: 4px 0 16px; }
+.quote-heading button { flex-shrink: 0; white-space: nowrap; padding: 10px 14px; border: 1px solid #9db8ad; border-radius: 8px; background: #edf6f1; color: #174d3c; cursor: pointer; }
+.quote-heading button:disabled { opacity: .5; cursor: default; }
+.quote-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.quote-grid article { border: 1px solid #dce6e0; background: #f7faf8; border-radius: 12px; padding: 18px; overflow-wrap: anywhere; }
+.quote-grid h3 { font-size: 1rem; margin: 0 0 14px; }
+.quote-price { font-size: 1.7rem; font-variant-numeric: tabular-nums; }
+.quote-grid p, .quote-note { line-height: 1.6; font-size: .85rem; }
+.quote-note, .quote-grid small { color: #50685f; }
+@media (max-width: 640px) { .quote-grid { grid-template-columns: 1fr; } .quote-heading { align-items: start; } .quote-panel { padding: 16px; } }

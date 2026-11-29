@@ -120,6 +120,41 @@ test('invited member redeems once and uses stored analysis without live services
   await expect(memberPage.locator('.analysis-detail')).toContainText('2026-09-25 일봉 기준 · 시장 현지일')
   await memberPage.screenshot({ path: testInfo.outputPath('member-analysis-detail.png'), fullPage: true })
 
+  // Current prices are independent of the selected saved analysis; never generate AI.
+  let aiRuns = 0, quoteReads = 0
+  memberPage.on('request', request => {
+    if (request.url().endsWith('/stocks/005930.KS/analysis') && request.method() === 'POST') aiRuns++
+    if (request.url().endsWith('/stocks/005930.KS/quote')) quoteReads++
+  })
+  await memberPage.clock.install()
+  await memberPage.getByLabel('관심 종목 코드').fill('005930.KS')
+  await memberPage.getByRole('button', { name: '종목 추가' }).click()
+  const quotePanel = memberPage.getByRole('region', { name: '현재가와 분석 가격 비교' })
+  await expect(quotePanel).toContainText('005930.KS')
+  await quotePanel.scrollIntoViewIfNeeded()
+  await expect(quotePanel).toContainText('73,000 KRW')
+  await expect(quotePanel).toContainText('1분봉 기준')
+  await expect(quotePanel).toContainText('71,000')
+  await expect(quotePanel).toContainText('2026-11-25')
+  expect(aiRuns).toBe(0)
+  expect((await memberPage.request.get('/stocks/005930.KS/analysis')).ok()).toBe(true)
+  await memberPage.screenshot({ path: testInfo.outputPath('mobile-current-quote.png'), fullPage: true })
+  await quotePanel.screenshot({ path: testInfo.outputPath('quote-comparison.png') })
+  expect(await memberPage.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+  await memberPage.clock.runFor(31000)
+  await expect.poll(() => quoteReads).toBeGreaterThan(1)
+  await memberPage.getByRole('heading', { name: '카카오 알림 연결', exact: true }).scrollIntoViewIfNeeded()
+  await memberPage.waitForTimeout(100)
+  const pausedReads = quoteReads
+  await memberPage.clock.runFor(61000)
+  expect(quoteReads).toBe(pausedReads)
+  await quotePanel.scrollIntoViewIfNeeded()
+  await expect.poll(() => quoteReads).toBeGreaterThan(pausedReads)
+  await memberPage.clock.resume()
+  await memberPage.getByRole('button', { name: '005930.KS 삭제' }).click()
+  await expect(quotePanel).not.toContainText('73,000 KRW')
+  expect(aiRuns).toBe(0)
+
   const conditions: Array<{ id: number; symbol: string; name: string; user_rule: string; validation_summary: string; enabled: boolean }> = []
   let connected = false
   await memberPage.route('**/alert-conditions', async route => {

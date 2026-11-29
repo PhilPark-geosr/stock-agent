@@ -5,6 +5,7 @@ import { AnalysisPanel, AnalysisHistoryPanel } from './components/AnalysisPanels
 import { AlertConditionsPanel } from './components/AlertConditionsPanel';
 import { NotificationConnectionPanel } from './components/NotificationConnectionPanel';
 import { TestNotificationButton } from './components/TestNotificationButton';
+import { CurrentQuotePanel } from './components/CurrentQuotePanel';
 
 interface Props {
   api: WebApi;
@@ -204,6 +205,7 @@ export function BetaAppPage({ api, session, onLogout, onSessionExpired }: Props)
     {message && <p className={message.includes('저장되었습니다') ? 'notice' : 'notice error'} role={message.includes('저장되었습니다') ? 'status' : 'alert'}>{message}</p>}
     {historyWarning && <p className="notice error" role="alert">{historyWarning}</p>}
     <div id="watchlist-area"><WatchlistPanel items={items} selectedSymbol={selectedSymbol} loading={loading} adding={adding} removing={removing} onAdd={addWatchlist} onSelect={chooseSymbol} onRemove={removeWatchlist} /></div>
+    <CurrentQuotePanel key={`${session.id}:${selectedSymbol}`} api={api} symbol={selectedSymbol} accountId={session.id} analysis={detail} analysisPending={historyLoading || detailLoading !== null} analysisError={detailError || historyError} onSessionExpired={onSessionExpired} />
     <div id="analysis-area"><AnalysisPanel symbol={selectedSymbol} detail={detail} latestId={history[0]?.id ?? null} loading={historyLoading || detailLoading !== null} running={running} onRun={runAnalysis} error={detailError || historyError} /></div>
     <div id="history-area"><AnalysisHistoryPanel symbol={selectedSymbol} items={history} selectedId={detail?.id ?? null} loading={historyLoading} detailLoading={detailLoading} hasMore={hasMoreHistory} onSelect={showDetail} onLatest={() => { if (history[0]) showDetail(history[0]); }} onMore={loadMoreHistory} error={historyError} /></div>
     <div id="conditions-area"><AlertConditionsPanel key={conditionRevision} api={api} selectedSymbol={selectedSymbol} onSessionExpired={onSessionExpired} /></div>

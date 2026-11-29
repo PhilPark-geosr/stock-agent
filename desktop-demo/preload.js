@@ -13,6 +13,7 @@ contextBridge.exposeInMainWorld("desktop", {
     chrome: process.versions.chrome
   },
   backend: {
+    quote: (symbol) => ipcRenderer.invoke("backend:quote", symbol),
     searchSecurities: (options) => {
       const query = new URLSearchParams(Object.entries(options).filter(([, value]) => value != null && value !== ""));
       return request("GET", `/securities/search?${query}`);

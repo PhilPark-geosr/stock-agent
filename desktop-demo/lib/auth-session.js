@@ -60,7 +60,9 @@ function createAuthenticatedRequester({ fetchImpl, getToken, clearToken, onExpir
     }
     if (!response.ok) {
       const detail = typeof payload?.detail === "string" ? payload.detail : JSON.stringify(payload?.detail || payload);
-      throw new Error(detail || `Backend request failed (${response.status})`);
+      const error = new Error(detail || `Backend request failed (${response.status})`);
+      error.status = response.status;
+      throw error;
     }
     return { status: response.status, payload };
   };

@@ -43,10 +43,16 @@ function createAnalysisController({ backend, renderScreen, showToast, showDialog
     state.analysisHistoryError = null;
     document.querySelector("#scheduler-status").textContent = "데이터 조회 중";
     try {
-      const [latestResult, historyResult] = await Promise.all([
-        backend.latestAnalysis(symbol),
-        backend.analysisHistory(symbol)
-      ]);
+      const historyResult = await backend.analysisHistory(symbol);
+      if (state.selectedSymbol !== symbol || request !== detailRequest) return;
+      if (!historyResult.length) {
+        state.selectedAnalysis = emptyAnalysis(symbol);
+        state.analysisHistory = [];
+        document.querySelector("#scheduler-status").textContent = "대기";
+        renderScreen();
+        return;
+      }
+      const latestResult = await backend.analysisById(symbol, historyResult[0].id);
       if (state.selectedSymbol !== symbol || request !== detailRequest) return;
       applySelectedAnalysis(symbol, latestResult, historyResult);
     } catch (error) {

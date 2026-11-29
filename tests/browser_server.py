@@ -29,6 +29,7 @@ os.environ.update(
     ADMIN_ACCOUNT_ID="browser-test-operator",
     WEB_ORIGIN="http://127.0.0.1:8765",
     WEB_COOKIE_SECURE="false",
+    KIS_QUOTES_ENABLED="false",
     KAKAO_REDIRECT_URI="http://127.0.0.1:8765/auth/kakao/callback",
 )
 
@@ -117,6 +118,10 @@ if __name__ == "__main__":
         db.add(SecurityRecord(id="test-AAPL", country="US", source="TEST", source_identity="AAPL",
             symbol="AAPL", name="Apple", exchange="NASDAQ", kind="common", status="active",
             listed_on=now.date(), aliases=[], source_date=now.date(), version=1))
+        db.add(CatalogStateRecord(country="KR", version=1, source="TEST", source_date=now.date(), fetched_at=now))
+        db.add(SecurityRecord(id="test-005930", country="KR", source="TEST", source_identity="005930",
+            symbol="005930.KS", name="삼성전자", exchange="KRX", kind="common", status="active",
+            listed_on=now.date(), aliases=[], source_date=now.date(), version=1))
         db.commit()
         accounts = SqlAlchemyUserAccountRepository(db)
         for _code, subject, account_id in TEST_IDENTITIES.values():
@@ -124,6 +129,12 @@ if __name__ == "__main__":
                 UserAccount(account_id, LoginIdentity("kakao", subject))
             )
         db.add_all([
+            AnalysisResult(symbol="005930.KS", analyzed_at=datetime(2026, 11, 26, 1, tzinfo=timezone.utc),
+                data_timestamp=datetime(2026, 11, 25, tzinfo=timezone.utc), overall_judgment="관망",
+                summary="현재가 비교용 저장 분석", key_reasons=[], risk_factors=[],
+                support_levels={"latest_close": 71000}, should_alert=False, triggered_alerts=[],
+                raw_result={"_chart_basis_v1": {"interval": "1d", "session_date": "2026-11-25",
+                    "source_timezone": "Asia/Seoul", "finality": "unknown"}}, shared_safe=True),
             AnalysisResult(
                 symbol="AAPL",
                 analyzed_at=datetime(2026, 9, 27, 12, 0, tzinfo=timezone.utc),
@@ -167,6 +178,16 @@ if __name__ == "__main__":
         ])
         db.commit()
     app = create_app()
+    # Quote integration uses the production policy/API with an isolated read-only feed.
+    from app.domain.quotes import QuotePrice
+    from app.integrations.analysis_calendar import AnalysisSessionCalendar
+    from app.services.quotes import QuoteService, get_quote_service
+    class BrowserQuotes:
+        def fetch(self, symbol, now, expected, session, active):
+            return QuotePrice(symbol=symbol, price=73000, kind="minute_bar", price_time=now, session_date=expected)
+    quote_service = QuoteService(BrowserQuotes(), AnalysisSessionCalendar(),
+        owner_id="browser-test-member", clock=lambda: datetime(2026, 11, 27, 1, tzinfo=timezone.utc))
+    app.dependency_overrides[get_quote_service] = lambda: quote_service
     app.dependency_overrides[get_login_service] = fake_login_service
     app.dependency_overrides[get_authorization_url] = fake_authorization_url
     app.dependency_overrides[get_analysis_service] = fake_analysis_service

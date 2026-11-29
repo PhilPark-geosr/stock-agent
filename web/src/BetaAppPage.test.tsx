@@ -8,6 +8,7 @@ const msftHistory: AnalysisHistoryItem[] = [{ id: 1, symbol: 'MSFT', analyzed_at
 
 function apiWith(history: WebApi['analysisHistory']): WebApi {
   return {
+    quote: vi.fn().mockRejectedValue(Object.assign(new Error("unsupported"), { status: 422 })),
     session: vi.fn(), login: vi.fn(), logout: vi.fn(), issue: vi.fn(), redeem: vi.fn(),
     watchlist: vi.fn().mockResolvedValue([{ id: 1, symbol: 'MSFT', created_at: '' }, { id: 2, symbol: 'AAPL', created_at: '' }]),
     addWatchlist: vi.fn(), removeWatchlist: vi.fn(), analysisHistory: history, analysisDetail: vi.fn(),
@@ -68,7 +69,7 @@ describe('saved analysis selection', () => {
     api.analysisDetail = vi.fn().mockResolvedValue({ ...msftHistory[0], key_reasons: ['매출 증가'], risk_factors: ['변동성'], support_levels: { latest_close: 50000, change_percent: 2.3, volume_ratio_20: 1.5, low_20: 48000, high_20: 52000 }, alert_reason: '시장 신호', raw_result: null });
     render(<BetaAppPage api={api} session={session} onLogout={vi.fn()} onSessionExpired={vi.fn()} />);
     expect(await screen.findByText('매출 증가')).toBeInTheDocument();
-    expect(screen.getByText(/50,000/)).toBeInTheDocument();
+    expect(screen.getByText("50,000원")).toBeInTheDocument();
     expect(api.analysisDetail).toHaveBeenCalledWith('MSFT', 1);
     expect(api.runAnalysis).not.toHaveBeenCalled();
   });
