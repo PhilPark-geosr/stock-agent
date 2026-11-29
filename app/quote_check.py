@@ -1,4 +1,4 @@
-"""Personal, read-only live-account probe: python -m app.quote_check 005930.KS."""
+"""Personal, read-only live quote probe: python -m app.quote_check 005930.KS."""
 import argparse
 from app.core.settings import load_environment
 from app.services.quotes import get_quote_service

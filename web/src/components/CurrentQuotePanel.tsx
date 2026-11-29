@@ -39,9 +39,8 @@ export function CurrentQuotePanel({ api, symbol, accountId, analysis, analysisPe
     <div className="quote-grid"><article><h3>현재 조회 가격</h3>
       <strong className="quote-price">{price ? `${Number(price.price).toLocaleString('ko-KR')} ${price.currency}` : '—'}</strong>
       <p aria-live="polite">{StockQuote.quoteStatus(snapshot)}</p>
-      {snapshot?.old && <p>가격 기준 120초 초과 · 거래 없음·지연 원인 미확인</p>}
-      {snapshot?.delayed && <p>정상 재확인 90초 초과</p>}
-      {price && <><p>{price.kind === 'minute_bar' ? `1분봉 기준 ${StockQuote.quoteTime(price.price_time)}` : `${price.session_date} 정규장 일봉 기준 · 체결 시각 미확인`}</p>
+      {(snapshot?.old || snapshot?.delayed) && <p>{StockQuote.quoteAge(snapshot)}</p>}
+      {price && <><p>{StockQuote.quoteBasis(price)}</p>
         <p>{price.source} · {price.venue} · 확정 여부 미확인</p></>}
       {snapshot?.value?.confirmed_at && <small>정상 재확인 {StockQuote.quoteTime(snapshot.value.confirmed_at)}</small>}
     </article><article><h3>선택한 분석 당시 가격</h3>
@@ -53,6 +52,6 @@ export function CurrentQuotePanel({ api, symbol, accountId, analysis, analysisPe
         <p>가격 수집 {StockQuote.quoteTime(historical.chart_basis?.collected_at)}</p>
         <small>통화·조정 방식·공급자: 저장 기록에 근거 없음</small></> : <p>저장된 분석을 선택하면 당시 가격이 표시됩니다.</p>}
     </article></div>
-    <p className="quote-note">화면을 보는 동안 정규장 30초 간격으로 확인합니다. 1분봉 가격은 실시간 체결가가 아닙니다. 분석 기록은 변경하지 않으며 서로 다른 가격 기준을 단순 수익률로 계산하지 않습니다.</p>
+    <p className="quote-note">{StockQuote.quoteNote(snapshot?.value)}</p>
   </section>;
 }

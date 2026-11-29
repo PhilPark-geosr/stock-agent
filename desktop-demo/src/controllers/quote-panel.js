@@ -8,7 +8,7 @@
       <article><h3>선택한 분석 당시 가격</h3><strong class="quote-price" id="quote-analysis-price">—</strong>
       <p id="quote-analysis-basis"></p><p id="quote-analysis-time"></p><p id="quote-analysis-collected"></p>
       <small>통화·조정 방식·공급자: 저장 기록에 근거 없음</small></article></div>
-      <p class="quote-note">화면을 보는 동안 정규장 30초 간격으로 확인합니다. 1분봉 가격은 실시간 체결가가 아닙니다. 분석 기록은 변경하지 않으며 차액·수익률은 계산하지 않습니다.</p></section>`;
+      <p class="quote-note" id="quote-note">종목을 선택하면 공급자와 갱신 간격을 확인할 수 있습니다.</p></section>`;
   }
   function createQuotePanel({ backend }) {
     const { QuoteSession, quoteStatus, quoteTime } = window.StockQuote;
@@ -20,8 +20,9 @@
       const p = s?.value?.observation;
       text('quote-price', p ? `${Number(p.price).toLocaleString('ko-KR')} ${p.currency}` : '—');
       text('quote-status', quoteStatus(s));
-      text('quote-age', [s?.old && '가격 기준 120초 초과 · 거래 없음·지연 원인 미확인', s?.delayed && '정상 재확인 90초 초과'].filter(Boolean).join(' / '));
-      text('quote-basis', p ? p.kind === 'minute_bar' ? `1분봉 기준 ${quoteTime(p.price_time)}` : `${p.session_date} 정규장 일봉 · 체결 시각 미확인` : '');
+      text('quote-age', window.StockQuote.quoteAge(s));
+      text('quote-basis', window.StockQuote.quoteBasis(p));
+      text('quote-note', window.StockQuote.quoteNote(s?.value));
       text('quote-source', p ? `${p.source} · ${p.venue} · 확정 여부 미확인` : '');
       text('quote-confirmed', s?.value?.confirmed_at ? `정상 재확인 ${quoteTime(s.value.confirmed_at)}` : '');
       button.disabled = !s?.canRefresh;

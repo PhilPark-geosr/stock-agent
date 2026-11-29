@@ -25,6 +25,32 @@ beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(new Date('2026-11-27T01:
 afterEach(() => { sessions.splice(0).forEach(s => s.dispose()); vi.useRealTimers(); vi.restoreAllMocks(); });
 
 describe('shared visible quote session', () => {
+  it('uses Naver response deadlines and thresholds rather than fixed KIS values', async () => {
+    const value = quote({ provider: 'naver', refresh_seconds: 70, reconfirm_seconds: 210,
+      old_price_seconds: 120, manual_after: '2026-11-27T01:01:10Z', next_refresh_at: '2026-11-27T01:01:10Z' });
+    value.observation = { ...value.observation!, kind: 'quote' };
+    const request = vi.fn().mockResolvedValueOnce(value).mockRejectedValue(new Error('offline'));
+    const { session, latest } = start(request); await flush();
+    await vi.advanceTimersByTimeAsync(69000); await session.refresh();
+    expect(request).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(1000); expect(request).toHaveBeenCalledTimes(2);
+    await vi.advanceTimersByTimeAsync(50000); expect(latest().old).toBe(false);
+    await vi.advanceTimersByTimeAsync(1000); expect(latest().old).toBe(true);
+    expect(latest().delayed).toBe(false);
+    await vi.advanceTimersByTimeAsync(89000); expect(latest().delayed).toBe(false);
+    await vi.advanceTimersByTimeAsync(1000); expect(latest().delayed).toBe(true);
+    expect(StockQuote.quoteNote(value)).toContain('70초');
+    expect(StockQuote.quoteNote(value)).toContain('비공식');
+    expect(StockQuote.quoteBasis(value.observation)).toContain('공급자 시세 기준');
+    expect(StockQuote.quoteBasis(value.observation)).not.toContain('1분봉');
+  });
+  it('stops on provider access refusal without asking for a brokerage account', async () => {
+    const request = vi.fn().mockResolvedValue(quote({ provider: 'naver', refresh_state: 'failure', reason: 'provider_access', next_refresh_at: null }));
+    const { latest } = start(request); await flush();
+    await vi.advanceTimersByTimeAsync(300000);
+    expect(request).toHaveBeenCalledTimes(1); expect(latest().canRefresh).toBe(false);
+    expect(StockQuote.quoteStatus(latest())).toContain('접근을 허용하지 않아');
+  });
   it('polls at 30 seconds, deduplicates manual reads, stops hidden and respects resume cooldown', async () => {
     const { session, request } = start(); await flush();
     await session.refresh(); expect(request).toHaveBeenCalledTimes(1);

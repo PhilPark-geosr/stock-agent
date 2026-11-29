@@ -25,7 +25,7 @@ def current_quote(symbol: str, response: Response,
     if subscription is None:
         raise HTTPException(403, "현재 관심종목만 조회할 수 있습니다.")
     if service.owner_id and account.id != service.owner_id:
-        raise HTTPException(403, "본인 KIS 계정의 시세만 조회할 수 있습니다.")
+        raise HTTPException(403, "현재가 조회는 설정된 개인 사용자만 이용할 수 있습니다.")
     if not re.fullmatch(r"[0-9]{6}\.(KS|KQ)", symbol):
         raise HTTPException(422, "현재가 조회는 국내 KRX 종목부터 지원합니다.")
     return service.get((account.id, subscription.id, symbol), symbol)

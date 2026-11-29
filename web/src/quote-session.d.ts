@@ -11,5 +11,8 @@ declare global {
     }) => { setVisible(value: boolean): void; refresh(): Promise<void>; dispose(): void };
     quoteStatus(value: QuoteSnapshot | null): string;
     quoteTime(value?: string | null): string;
+    quoteAge(value: QuoteSnapshot | null): string;
+    quoteBasis(value: QuoteView['observation']): string;
+    quoteNote(value?: QuoteView | null): string;
   };
 }

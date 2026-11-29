@@ -339,10 +339,12 @@ export function createApi(options: ApiOptions = {}): WebApi {
 export interface QuoteView {
   symbol: string;
   observation: { symbol: string; price: string; currency: string; source: string; venue: string;
-    kind: 'minute_bar' | 'daily_close'; price_time: string | null; session_date: string;
+    kind: 'quote' | 'minute_bar' | 'daily_close'; price_time: string | null; session_date: string;
     adjustment: string; finality: 'unknown' } | null;
   refresh_state: 'success' | 'failure' | 'unavailable'; reason: string | null;
   market_state: string; freshness: string; reconfirm_delayed: boolean;
   confirmed_at: string | null; evaluated_at: string; next_refresh_at: string | null;
   manual_after: string | null; session_open: string | null; session_close: string | null;
+  provider?: string; refresh_seconds?: number; manual_seconds?: number;
+  reconfirm_seconds?: number; old_price_seconds?: number; source_delay_seconds?: number | null;
 }
