@@ -44,6 +44,7 @@ contextBridge.exposeInMainWorld("desktop", {
     deleteAlertCondition: (conditionId) => request("DELETE", `/alert-conditions/${conditionId}`)
   },
   auth: {
+    openBetaSetup: () => ipcRenderer.invoke("auth:open-beta-setup"),
     restore: () => ipcRenderer.invoke("auth:restore"),
     login: () => ipcRenderer.invoke("auth:login"),
     logout: () => ipcRenderer.invoke("auth:logout"),

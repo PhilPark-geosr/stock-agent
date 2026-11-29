@@ -7,7 +7,7 @@ test("restores a valid session and initializes the application once", async () =
   let initialized = 0;
   const views = [];
   const controller = createAuthController({
-    auth: { restore: async () => ({ id: "u1", login_provider: "kakao" }) },
+    auth: { restore: async () => ({ id: "u1", login_provider: "kakao", has_beta_access: true }) },
     render: (view) => views.push(view.status),
     initializeApplication: async () => { initialized += 1; }
   });
@@ -35,7 +35,7 @@ test("blocks duplicate login clicks and initializes once after success", async (
 
   const first = controller.login();
   const second = controller.login();
-  resolveLogin({ id: "u1", login_provider: "kakao" });
+  resolveLogin({ id: "u1", login_provider: "kakao", has_beta_access: true });
   await Promise.all([first, second]);
 
   assert.equal(loginCalls, 1);
@@ -48,7 +48,7 @@ test("expiration and logout return to the login screen", async () => {
   const views = [];
   const controller = createAuthController({
     auth: {
-      restore: async () => ({ id: "u1", login_provider: "kakao" }),
+      restore: async () => ({ id: "u1", login_provider: "kakao", has_beta_access: true }),
       logout: async () => { logoutCalls += 1; },
       onExpired: (handler) => { expirationHandler = handler; return () => {}; }
     },
@@ -67,7 +67,7 @@ test("expiration and logout return to the login screen", async () => {
 test("initializes a fresh application after logout and another account login", async () => {
   let initialized = 0;
   let resets = 0;
-  const accounts = [{ id: "u1" }, { id: "u2" }];
+  const accounts = [{ id: "u1", has_beta_access: true }, { id: "u2", has_beta_access: true }];
   const controller = createAuthController({
     auth: { login: async () => accounts.shift(), logout: async () => {} },
     render: () => {},
@@ -81,4 +81,34 @@ test("initializes a fresh application after logout and another account login", a
 
   assert.equal(initialized, 2);
   assert.equal(resets, 1);
+});
+
+for (const access of [false, undefined]) {
+  test(`does not initialize protected features without beta access (${access})`, async () => {
+    const views = [];
+    const controller = createAuthController({
+      auth: { restore: async () => ({ id: "u1", has_beta_access: access }) },
+      render: view => views.push(view.status),
+      initializeApplication: async () => assert.fail("must not query beta APIs"),
+    });
+    await controller.start();
+    assert.equal(views.at(-1), "access_required");
+  });
+}
+
+test("rechecking access initializes only after a persisted grant and resets after revocation", async () => {
+  let access = false, initialized = 0, resets = 0;
+  const views = [];
+  const controller = createAuthController({
+    auth: { restore: async () => ({ id: "u1", has_beta_access: access }) },
+    render: view => views.push(view.status),
+    initializeApplication: async () => { initialized++; },
+    resetApplication: () => { resets++; },
+  });
+  await controller.start();
+  access = true; await controller.start();
+  assert.equal(initialized, 1);
+  access = false; await controller.start();
+  assert.equal(resets, 1);
+  assert.equal(views.at(-1), "access_required");
 });

@@ -149,6 +149,7 @@ function registerBackendHandlers() {
     return { connected: true, baseUrl: API_BASE_URL };
   });
   ipcMain.handle("auth:restore", restoreSession);
+  ipcMain.handle("auth:open-beta-setup", () => shell.openExternal(`${API_BASE_URL}/invite`));
   ipcMain.handle("auth:login", () => loginFlow.login());
   ipcMain.handle("auth:logout", logout);
   ipcMain.handle("notifications:connect", () => notificationFlow.connect());

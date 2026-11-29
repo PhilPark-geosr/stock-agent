@@ -1,5 +1,5 @@
 const {
-  AppRoot, AppShell, LoginPage, WatchlistPanel, AnalysisOverview, AnalysisHistoryPanel,
+  AppRoot, AppShell, LoginPage, BetaAccessPage, WatchlistPanel, AnalysisOverview, AnalysisHistoryPanel,
   AlertConditionsPanel, renderWatchlist, renderAnalysis, renderHistory, renderAlertConditions,
   showToast, showDialog, bindDialogEvents, state, emptyAnalysis, errorMessage,
   selectedStockView, createBackendService, createAnalysisController, createWatchlistController,
@@ -83,17 +83,19 @@ async function initializeApplication(account) {
   document.querySelector("#logout-button").addEventListener("click", () => authController.logout().catch((error) => showToast(errorMessage(error))));
   updateAccountMenu(account);
 
+  let connectionVerified = false;
   try {
     const connection = await backend.status();
+    connectionVerified = true;
     document.querySelector("#backend-connection").textContent = "BACKEND 연결됨";
     document.querySelector("#backend-detail").textContent = connection.baseUrl;
     await Promise.all([watchlistController.loadWatchlist(), alertsController.loadAlertConditions()]);
     await notificationController.refresh();
   } catch (error) {
-    document.querySelector("#backend-connection").textContent = "BACKEND 연결 실패";
+    document.querySelector("#backend-connection").textContent = connectionVerified ? "BACKEND 연결됨 · 데이터 조회 실패" : "BACKEND 연결 실패";
     document.querySelector("#backend-detail").textContent = errorMessage(error);
     renderScreen();
-    showToast(`백엔드 연결 실패: ${errorMessage(error)}`);
+    showToast(`${connectionVerified ? "데이터 조회 실패" : "백엔드 연결 실패"}: ${errorMessage(error)}`);
   }
 }
 
@@ -104,6 +106,14 @@ function renderAuthState(view) {
   applicationView.hidden = !authenticated;
   if (authenticated) {
     updateAccountMenu(view.account);
+    return;
+  }
+  if (view.status === "access_required") {
+    authView.innerHTML = BetaAccessPage(view);
+    const failed = (error) => renderAuthState({ ...view, error: errorMessage(error) });
+    authView.querySelector("[data-beta-setup]").addEventListener("click", () => auth.openBetaSetup().catch(failed));
+    authView.querySelector("[data-beta-refresh]").addEventListener("click", () => authController.start().catch(failed));
+    authView.querySelector("[data-beta-logout]").addEventListener("click", () => authController.logout().catch(failed));
     return;
   }
   authView.innerHTML = LoginPage(view);

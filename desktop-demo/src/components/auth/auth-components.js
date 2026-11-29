@@ -26,6 +26,18 @@ function LoginPage({ status, error }) {
   </main>`;
 }
 
+function BetaAccessPage({ account, error }) {
+  return `<main class="login-page"><section class="login-card" aria-labelledby="access-title">
+    <p class="eyebrow">로그인 완료</p><h1 id="access-title">초대 등록이 필요합니다</h1>
+    <p class="login-description">서버 연결과 로그인은 정상입니다. 초대 코드를 등록하면 관심종목과 현재가를 이용할 수 있습니다.</p>
+    <p>내 서비스 계정: ${escapeHtml(account.id)}</p>
+    <button class="oauth-login-button" type="button" data-beta-setup>웹에서 초대 등록</button>
+    <button class="text-button" type="button" data-beta-refresh>등록 후 권한 다시 확인</button>
+    <button class="text-button" type="button" data-beta-logout>로그아웃</button>
+    ${error ? `<p role="alert">${escapeHtml(error)}</p>` : ""}
+  </section></main>`;
+}
+
 function AccountMenu() {
   return `<div class="account-menu">
     <span class="account-avatar" aria-hidden="true">K</span>
@@ -42,5 +54,5 @@ function escapeHtml(value) {
   return String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#039;");
 }
 
-window.StockAgent = { ...window.StockAgent, AccountMenu, AppRoot, KakaoLoginButton, LoginPage, OAuthLoginButton };
+window.StockAgent = { ...window.StockAgent, AccountMenu, AppRoot, KakaoLoginButton, LoginPage, BetaAccessPage, OAuthLoginButton };
 })();
