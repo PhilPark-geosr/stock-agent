@@ -12,6 +12,7 @@ const history = [{ id: 3, symbol: 'MSFT', analyzed_at: '2030-01-02T00:00:00Z', d
 
 function apiWith(overrides: Partial<WebApi> = {}): WebApi {
   return {
+    quote: vi.fn().mockRejectedValue(Object.assign(new Error("unsupported"), { status: 422 })),
     session: vi.fn().mockResolvedValue(member),
     login: vi.fn().mockResolvedValue(member),
     logout: vi.fn().mockResolvedValue(undefined),

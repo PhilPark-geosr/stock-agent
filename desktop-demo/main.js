@@ -84,7 +84,7 @@ async function requestBackend({ method = "GET", requestPath, body }) {
     throw new Error("Invalid backend request path");
   }
   await ensureBackend();
-  const timeout = method === "POST" && requestPath === "/briefings" ? 1800000 : 120000;
+  const timeout = requestPath.endsWith("/quote") ? 14000 : method === "POST" && requestPath === "/briefings" ? 1800000 : 120000;
   const result = await authenticatedRequest(`${API_BASE_URL}${requestPath}`, { method, body, timeout });
   return result.payload;
 }
@@ -137,12 +137,19 @@ async function logout() {
 }
 
 function registerBackendHandlers() {
+  // IPC serializes Error messages but drops custom status properties.
+  ipcMain.handle("backend:quote", async (_event, symbol) => {
+    if (typeof symbol !== "string" || !/^[A-Z0-9.^_-]{1,30}$/.test(symbol)) return { status: 422 };
+    try { return { value: await requestBackend({ requestPath: `/stocks/${encodeURIComponent(symbol)}/quote` }) }; }
+    catch (error) { return { status: error.status || 503 }; }
+  });
   ipcMain.handle("backend:request", (_event, request) => requestBackend(request));
   ipcMain.handle("backend:status", async () => {
     await ensureBackend();
     return { connected: true, baseUrl: API_BASE_URL };
   });
   ipcMain.handle("auth:restore", restoreSession);
+  ipcMain.handle("auth:open-beta-setup", () => shell.openExternal(`${API_BASE_URL}/invite`));
   ipcMain.handle("auth:login", () => loginFlow.login());
   ipcMain.handle("auth:logout", logout);
   ipcMain.handle("notifications:connect", () => notificationFlow.connect());

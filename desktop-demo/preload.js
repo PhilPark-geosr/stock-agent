@@ -13,6 +13,7 @@ contextBridge.exposeInMainWorld("desktop", {
     chrome: process.versions.chrome
   },
   backend: {
+    quote: (symbol) => ipcRenderer.invoke("backend:quote", symbol),
     searchSecurities: (options) => {
       const query = new URLSearchParams(Object.entries(options).filter(([, value]) => value != null && value !== ""));
       return request("GET", `/securities/search?${query}`);
@@ -43,6 +44,7 @@ contextBridge.exposeInMainWorld("desktop", {
     deleteAlertCondition: (conditionId) => request("DELETE", `/alert-conditions/${conditionId}`)
   },
   auth: {
+    openBetaSetup: () => ipcRenderer.invoke("auth:open-beta-setup"),
     restore: () => ipcRenderer.invoke("auth:restore"),
     login: () => ipcRenderer.invoke("auth:login"),
     logout: () => ipcRenderer.invoke("auth:logout"),

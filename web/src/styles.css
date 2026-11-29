@@ -173,6 +173,7 @@ h2 { margin: 0; font: 500 30px/1.1 Georgia, "Times New Roman", serif; letter-spa
 .analysis-metrics div { padding: 13px; border: 1px solid rgba(255,255,255,.22); }
 .analysis-metrics dt { color: #bfd0c8; font-size: 12px; }
 .analysis-metrics dd { margin: 8px 0 0; font-size: 20px; font-weight: 700; }
+.analysis-metrics dd.chart-basis { font-size: 12px; font-weight: 400; line-height: 1.6; }
 .analysis-time { color: #bfd0c8; font-size: 13px; }
 .system-signal { margin-top: 22px; padding: 14px; background: rgba(255,255,255,.1); }
 .system-signal h4 { margin-top: 0; }
@@ -227,3 +228,16 @@ button:focus-visible, a:focus-visible { outline: 3px solid #dcaa38; outline-offs
   .connection-actions { flex-direction: column; align-items: stretch; }
   .condition-list li { align-items: start; }
 }
+
+.quote-panel { padding: 24px; margin: 20px 0; background: #fff; border: 1px solid #cbd9d3; border-radius: 18px; color: #19352d; }
+.quote-heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.quote-heading h2 { font-size: 1.3rem; margin: 4px 0 16px; }
+.quote-heading button { flex-shrink: 0; white-space: nowrap; padding: 10px 14px; border: 1px solid #9db8ad; border-radius: 8px; background: #edf6f1; color: #174d3c; cursor: pointer; }
+.quote-heading button:disabled { opacity: .5; cursor: default; }
+.quote-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.quote-grid article { border: 1px solid #dce6e0; background: #f7faf8; border-radius: 12px; padding: 18px; overflow-wrap: anywhere; }
+.quote-grid h3 { font-size: 1rem; margin: 0 0 14px; }
+.quote-price { font-size: 1.7rem; font-variant-numeric: tabular-nums; }
+.quote-grid p, .quote-note { line-height: 1.6; font-size: .85rem; }
+.quote-note, .quote-grid small { color: #50685f; }
+@media (max-width: 640px) { .quote-grid { grid-template-columns: 1fr; } .quote-heading { align-items: start; } .quote-panel { padding: 16px; } }

@@ -7,6 +7,7 @@ const operator = { id: 'operator-account', login_provider: 'kakao', is_operator:
 
 function apiWith(issue: WebApi['issue']): WebApi {
   return {
+    quote: vi.fn().mockRejectedValue(Object.assign(new Error("unsupported"), { status: 422 })),
     session: vi.fn(),
     login: vi.fn(),
     logout: vi.fn().mockResolvedValue(undefined),

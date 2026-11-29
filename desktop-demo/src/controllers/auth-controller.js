@@ -10,6 +10,12 @@
 
     async function showAuthenticated(nextAccount) {
       account = nextAccount;
+      if (account.has_beta_access !== true) {
+        if (initialized) resetApplication();
+        initialized = false;
+        render({ status: "access_required", account });
+        return account;
+      }
       render({ status: "authenticated", account });
       if (!initialized) {
         initialized = true;

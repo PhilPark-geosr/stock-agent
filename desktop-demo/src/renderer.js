@@ -1,5 +1,5 @@
 const {
-  AppRoot, AppShell, LoginPage, WatchlistPanel, AnalysisOverview, AnalysisHistoryPanel,
+  AppRoot, AppShell, LoginPage, BetaAccessPage, WatchlistPanel, AnalysisOverview, AnalysisHistoryPanel,
   AlertConditionsPanel, renderWatchlist, renderAnalysis, renderHistory, renderAlertConditions,
   showToast, showDialog, bindDialogEvents, state, emptyAnalysis, errorMessage,
   selectedStockView, createBackendService, createAnalysisController, createWatchlistController,
@@ -10,6 +10,7 @@ const {
 const backend = createBackendService();
 const auth = window.desktop?.auth || null;
 const noop = () => {};
+let quotePanel = null;
 const controllerRefs = { selectStock: noop, deleteWatchlistItem: noop, selectAnalysis: noop, deleteAlertCondition: noop };
 
 document.querySelector("#app").innerHTML = AppRoot();
@@ -20,7 +21,7 @@ function buildApplicationShell() {
   applicationView.innerHTML = AppShell(`
     <div class="view-stack">
       <section id="watchlist-view" class="app-view">${WatchlistPanel()}</section>
-      <section id="analysis-view" class="app-view" hidden>${AnalysisOverview()}</section>
+      <section id="analysis-view" class="app-view" hidden>${window.StockAgent.QuotePanel()}${AnalysisOverview()}</section>
       <section id="history-view" class="app-view" hidden><div class="analysis-workspace">${AnalysisHistoryPanel()}</div></section>
       <section id="alerts-view" class="app-view" hidden><div class="analysis-workspace">${AlertConditionsPanel()}</div></section>
       <section id="briefing-view" class="app-view" hidden>${BriefingPanel()}</section>
@@ -29,6 +30,7 @@ function buildApplicationShell() {
 }
 
 function resetApplication() {
+  quotePanel?.dispose(); quotePanel = null;
   state.stocks = [];
   state.selectedSymbol = null;
   state.selectedAnalysis = null;
@@ -41,6 +43,7 @@ function resetApplication() {
 buildApplicationShell();
 
 function renderScreen() {
+  quotePanel?.update(state.selectedSymbol, state.selectedAnalysis);
   const stock = selectedStockView();
   renderWatchlist(state.stocks, state.selectedSymbol, controllerRefs.selectStock, controllerRefs.deleteWatchlistItem);
   renderAnalysis(stock, state.selectedAnalysis || emptyAnalysis(stock.symbol));
@@ -54,6 +57,8 @@ function updateAccountMenu(account) {
 }
 
 async function initializeApplication(account) {
+  quotePanel?.dispose();
+  quotePanel = window.StockAgent.createQuotePanel({ backend });
   const analysisController = createAnalysisController({ backend, renderScreen, showToast, showDialog, showView });
   const watchlistController = createWatchlistController({
     backend, renderScreen, showToast, showView,
@@ -78,17 +83,19 @@ async function initializeApplication(account) {
   document.querySelector("#logout-button").addEventListener("click", () => authController.logout().catch((error) => showToast(errorMessage(error))));
   updateAccountMenu(account);
 
+  let connectionVerified = false;
   try {
     const connection = await backend.status();
+    connectionVerified = true;
     document.querySelector("#backend-connection").textContent = "BACKEND 연결됨";
     document.querySelector("#backend-detail").textContent = connection.baseUrl;
     await Promise.all([watchlistController.loadWatchlist(), alertsController.loadAlertConditions()]);
     await notificationController.refresh();
   } catch (error) {
-    document.querySelector("#backend-connection").textContent = "BACKEND 연결 실패";
+    document.querySelector("#backend-connection").textContent = connectionVerified ? "BACKEND 연결됨 · 데이터 조회 실패" : "BACKEND 연결 실패";
     document.querySelector("#backend-detail").textContent = errorMessage(error);
     renderScreen();
-    showToast(`백엔드 연결 실패: ${errorMessage(error)}`);
+    showToast(`${connectionVerified ? "데이터 조회 실패" : "백엔드 연결 실패"}: ${errorMessage(error)}`);
   }
 }
 
@@ -99,6 +106,14 @@ function renderAuthState(view) {
   applicationView.hidden = !authenticated;
   if (authenticated) {
     updateAccountMenu(view.account);
+    return;
+  }
+  if (view.status === "access_required") {
+    authView.innerHTML = BetaAccessPage(view);
+    const failed = (error) => renderAuthState({ ...view, error: errorMessage(error) });
+    authView.querySelector("[data-beta-setup]").addEventListener("click", () => auth.openBetaSetup().catch(failed));
+    authView.querySelector("[data-beta-refresh]").addEventListener("click", () => authController.start().catch(failed));
+    authView.querySelector("[data-beta-logout]").addEventListener("click", () => authController.logout().catch(failed));
     return;
   }
   authView.innerHTML = LoginPage(view);

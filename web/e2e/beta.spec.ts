@@ -102,11 +102,58 @@ test('invited member redeems once and uses stored analysis without live services
   await expect(memberPage.locator('.analysis-detail')).toContainText('브라우저 테스트용 최근 공용 분석입니다.')
   await expect(memberPage.locator('.analysis-detail')).toContainText('현금 흐름이 안정적입니다.')
   await expect(memberPage.locator('.analysis-detail')).toContainText('230원')
+  await expect(memberPage.locator('.analysis-detail')).toContainText('2026-09-25 일봉 기준 · 시장 현지일')
+  await expect(memberPage.locator('.analysis-detail')).toContainText('정규장 종료 후 수집')
+  await expect(memberPage.locator('.analysis-detail')).toContainText('공급자의 마감 가격 반영은 확인되지 않았습니다.')
+  await expect(memberPage.locator('.analysis-detail')).toContainText('가격 수집 완료')
+  await expect(memberPage.locator('.analysis-detail')).toContainText('분석 기록 2026. 9. 27.')
+  await expect(memberPage.locator('.analysis-detail')).toContainText('KST')
+  await expect(history).toContainText('2026-09-25 일봉 기준 · 시장 현지일')
+  await expect(history).toContainText('정규장 종료 후 수집')
+  expect(await memberPage.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
   await history.getByRole('button').last().click()
   await expect(memberPage.locator('.analysis-detail')).toContainText('브라우저 테스트용 이전 공용 분석입니다.')
+  await expect(memberPage.locator('.analysis-detail')).toContainText('가격 기준 거래일 미확인')
+  await expect(memberPage.locator('.analysis-detail')).toContainText('수집 시점 상태 미확인')
   await memberPage.getByRole('button', { name: '최신 분석 보기' }).click()
   await expect(memberPage.locator('.analysis-detail')).toContainText('브라우저 테스트용 최근 공용 분석입니다.')
+  await expect(memberPage.locator('.analysis-detail')).toContainText('2026-09-25 일봉 기준 · 시장 현지일')
   await memberPage.screenshot({ path: testInfo.outputPath('member-analysis-detail.png'), fullPage: true })
+
+  // Current prices are independent of the selected saved analysis; never generate AI.
+  let aiRuns = 0, quoteReads = 0
+  memberPage.on('request', request => {
+    if (request.url().endsWith('/stocks/005930.KS/analysis') && request.method() === 'POST') aiRuns++
+    if (request.url().endsWith('/stocks/005930.KS/quote')) quoteReads++
+  })
+  await memberPage.clock.install()
+  await memberPage.getByLabel('관심 종목 코드').fill('005930.KS')
+  await memberPage.getByRole('button', { name: '종목 추가' }).click()
+  const quotePanel = memberPage.getByRole('region', { name: '현재가와 분석 가격 비교' })
+  await expect(quotePanel).toContainText('005930.KS')
+  await quotePanel.scrollIntoViewIfNeeded()
+  await expect(quotePanel).toContainText('73,000 KRW')
+  await expect(quotePanel).toContainText('1분봉 기준')
+  await expect(quotePanel).toContainText('71,000')
+  await expect(quotePanel).toContainText('2026-11-25')
+  expect(aiRuns).toBe(0)
+  expect((await memberPage.request.get('/stocks/005930.KS/analysis')).ok()).toBe(true)
+  await memberPage.screenshot({ path: testInfo.outputPath('mobile-current-quote.png'), fullPage: true })
+  await quotePanel.screenshot({ path: testInfo.outputPath('quote-comparison.png') })
+  expect(await memberPage.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+  await memberPage.clock.runFor(31000)
+  await expect.poll(() => quoteReads).toBeGreaterThan(1)
+  await memberPage.getByRole('heading', { name: '카카오 알림 연결', exact: true }).scrollIntoViewIfNeeded()
+  await memberPage.waitForTimeout(100)
+  const pausedReads = quoteReads
+  await memberPage.clock.runFor(61000)
+  expect(quoteReads).toBe(pausedReads)
+  await quotePanel.scrollIntoViewIfNeeded()
+  await expect.poll(() => quoteReads).toBeGreaterThan(pausedReads)
+  await memberPage.clock.resume()
+  await memberPage.getByRole('button', { name: '005930.KS 삭제' }).click()
+  await expect(quotePanel).not.toContainText('73,000 KRW')
+  expect(aiRuns).toBe(0)
 
   const conditions: Array<{ id: number; symbol: string; name: string; user_rule: string; validation_summary: string; enabled: boolean }> = []
   let connected = false

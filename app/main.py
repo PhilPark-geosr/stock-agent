@@ -14,6 +14,7 @@ from app.api.web_pages import register_web_pages
 from app.api.briefings import router as briefing_router
 from app.api.notification_test import router as notification_test_router
 from app.api.securities import router as securities_router
+from app.api.quotes import router as quotes_router
 from app.core.catalog_runtime import catalog_loop
 from app.core.briefing_runtime import briefing_loop
 from app.core.database import SessionLocal, init_db
@@ -80,6 +81,7 @@ def create_app(*, web_dist: Path | None = None) -> FastAPI:
     register_web_pages(api, web_dist if web_dist is not None else Path(__file__).resolve().parents[1] / "web" / "dist")
     api.include_router(briefing_router)
     api.include_router(securities_router)
+    api.include_router(quotes_router)
     return api
 
 

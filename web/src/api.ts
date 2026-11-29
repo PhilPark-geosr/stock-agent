@@ -21,11 +21,27 @@ export interface AnalysisHistoryItem {
   symbol: string;
   analyzed_at: string;
   data_timestamp: string | null;
+  chart_basis?: ChartBasis | null;
   overall_judgment: string;
   summary: string;
   should_alert: boolean;
   triggered_alerts: string[];
   shared_safe: boolean;
+}
+
+export interface ChartBasis {
+  interval: string;
+  session_date: string | null;
+  source_timezone: string | null;
+  finality: 'unknown';
+  collection_started_at?: string | null;
+  collected_at?: string | null;
+  exchange?: string | null;
+  session_open_at?: string | null;
+  session_close_at?: string | null;
+  calendar_source?: string | null;
+  collection_phase?: 'during_session' | 'after_session' | 'boundary' | 'unknown';
+  phase_reason?: string | null;
 }
 
 export interface AnalysisResult extends AnalysisHistoryItem {
@@ -51,6 +67,7 @@ export interface NotificationConnection {
 }
 
 export interface WebApi {
+  quote(symbol: string, signal?: AbortSignal): Promise<QuoteView>;
   session(): Promise<Session>;
   login(signal?: AbortSignal): Promise<Session>;
   logout(): Promise<void>;
@@ -158,6 +175,11 @@ export function createApi(options: ApiOptions = {}): WebApi {
   const makeProof = options.makeProof ?? defaultProof;
 
   return {
+    async quote(symbol, signal) {
+      return expectJson<QuoteView>(await request(`/stocks/${encodeURIComponent(symbol)}/quote`, {
+        credentials: 'same-origin', cache: 'no-store', signal,
+      }));
+    },
     async session() {
       const response = await request('/auth/web/session', { credentials: 'same-origin' });
       return expectJson<Session>(response);
@@ -312,4 +334,17 @@ export function createApi(options: ApiOptions = {}): WebApi {
       if (!response.ok) throw new ApiError(response.status);
     },
   };
+}
+
+export interface QuoteView {
+  symbol: string;
+  observation: { symbol: string; price: string; currency: string; source: string; venue: string;
+    kind: 'quote' | 'minute_bar' | 'daily_close'; price_time: string | null; session_date: string;
+    adjustment: string; finality: 'unknown' } | null;
+  refresh_state: 'success' | 'failure' | 'unavailable'; reason: string | null;
+  market_state: string; freshness: string; reconfirm_delayed: boolean;
+  confirmed_at: string | null; evaluated_at: string; next_refresh_at: string | null;
+  manual_after: string | null; session_open: string | null; session_close: string | null;
+  provider?: string; refresh_seconds?: number; manual_seconds?: number;
+  reconfirm_seconds?: number; old_price_seconds?: number; source_delay_seconds?: number | null;
 }
