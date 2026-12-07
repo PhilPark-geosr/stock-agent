@@ -30,6 +30,7 @@ os.environ.update(
     WEB_ORIGIN="http://127.0.0.1:8765",
     WEB_COOKIE_SECURE="false",
     KAKAO_REDIRECT_URI="http://127.0.0.1:8765/auth/kakao/callback",
+    PAPER_TRADING_ENABLED="true",
 )
 
 from fastapi import Depends, Request
@@ -118,6 +119,12 @@ if __name__ == "__main__":
             symbol="AAPL", name="Apple", exchange="NASDAQ", kind="common", status="active",
             listed_on=now.date(), aliases=[], source_date=now.date(), version=1))
         db.commit()
+        db.add(CatalogStateRecord(country="KR", version=1, source="TEST", source_date=now.date(), fetched_at=now))
+        for symbol, name in [('005930.KS', '삼성전자'), ('000660.KS', 'SK하이닉스')]:
+            db.add(SecurityRecord(id='test-'+symbol, country='KR', source='TEST', source_identity=symbol,
+                symbol=symbol, name=name, exchange='KOSPI', kind='common', status='active',
+                listed_on=now.date(), aliases=[], source_date=now.date(), version=1))
+        db.commit()
         accounts = SqlAlchemyUserAccountRepository(db)
         for _code, subject, account_id in TEST_IDENTITIES.values():
             accounts.save_or_get_existing(
@@ -156,7 +163,39 @@ if __name__ == "__main__":
             ),
         ])
         db.commit()
-    app = create_app()
+    test_web_dist = os.getenv("STOCK_AGENT_E2E_WEB_DIST")
+    app = create_app(web_dist=Path(test_web_dist) if test_web_dist else None)
+    # External price/time only are controlled; all paper APIs and storage are real.
+    from app.api.paper_trading import get_paper_service
+    from app.application.paper_trading import PaperTrading
+    from app.domain.paper_trading import Quote
+    from app.integrations.paper_prices import FreshPriceReader
+    from decimal import Decimal
+    class BrowserPrices:
+        price = Decimal('50000')
+        age = 0
+        fail = False
+        def read(self, symbol):
+            if self.fail: raise RuntimeError('test price failure')
+            from datetime import timedelta
+            return Quote(self.price, datetime.now(timezone.utc)-timedelta(seconds=self.age), 'TEST PRICE')
+    paper_prices = BrowserPrices()
+    def browser_paper_service(db: Session = Depends(get_db)):
+        return PaperTrading(db, FreshPriceReader(paper_prices), lambda _:True)
+    # The opt-in hardware test uses the production paper service and real clock.
+    # Authentication and data fixtures remain isolated on the loopback server.
+    if os.getenv("PAPER_PRICE_MODE") != "yahoo_delayed":
+        app.dependency_overrides[get_paper_service] = browser_paper_service
+    from pydantic import BaseModel
+    class PriceControl(BaseModel):
+        price: str = '50000'
+        age: int = 0
+        fail: bool = False
+    if os.getenv("PAPER_PRICE_MODE") != "yahoo_delayed":
+        @app.post('/__test/paper-price')
+        def control_price(payload: PriceControl):
+            paper_prices.price, paper_prices.age, paper_prices.fail = Decimal(payload.price), payload.age, payload.fail
+            return {'ok': True}
     app.dependency_overrides[get_login_service] = fake_login_service
     app.dependency_overrides[get_authorization_url] = fake_authorization_url
     app.dependency_overrides[get_analysis_service] = fake_analysis_service

@@ -33,6 +33,7 @@ export default defineConfig({
   use: {
     baseURL: 'http://127.0.0.1:8765',
     trace: 'retain-on-failure',
+    channel: process.env.PLAYWRIGHT_CHANNEL,
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {

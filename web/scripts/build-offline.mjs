@@ -1,0 +1,12 @@
+import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { join } from 'node:path';
+const outDir = process.env.STOCK_AGENT_WEB_BUILD_DIR || 'dist';
+const index = readFileSync(join(outDir, 'index.html'), 'utf8');
+writeFileSync(join(outDir, 'offline-shell.html'), index);
+const resources = ['/offline-shell.html', ...readdirSync(join(outDir, 'assets')).filter(n => /\.(js|css)$/.test(n)).map(n => '/assets/' + n)];
+const version = createHash('sha256').update(index).digest('hex').slice(0, 16);
+writeFileSync(join(outDir, 'paper-sw.js'), `const NAME='stock-agent-shell-${version}';
+self.addEventListener('install',e=>{e.waitUntil(caches.open(NAME).then(c=>c.addAll(${JSON.stringify(resources)})).then(()=>self.skipWaiting()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('stock-agent-shell-')&&k!==NAME).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(u.origin!==location.origin||e.request.method!=='GET')return;if(e.request.mode==='navigate'&&['/app/paper','/login','/app'].includes(u.pathname)){e.respondWith(fetch(e.request).catch(()=>caches.match('/offline-shell.html')))}else if(u.pathname.startsWith('/assets/'))e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)))});`);

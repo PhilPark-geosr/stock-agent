@@ -17,7 +17,7 @@ function apiWith(overrides: Partial<WebApi> = {}): WebApi {
     logout: vi.fn().mockResolvedValue(undefined),
     issue: vi.fn(),
     redeem: vi.fn().mockResolvedValue(betaMember),
-    watchlist: vi.fn().mockResolvedValue([]),
+    chart: vi.fn(), watchlist: vi.fn().mockResolvedValue([]),
     addWatchlist: vi.fn().mockResolvedValue(watchlist[0]),
     removeWatchlist: vi.fn().mockResolvedValue(undefined),
     analysisHistory: vi.fn().mockResolvedValue([]),
@@ -70,13 +70,15 @@ describe('beta web routes', () => {
   });
 
   it('adds and removes watchlist items, then loads only saved history and its detail', async () => {
-    const api = apiWith({ session: vi.fn().mockResolvedValue(betaMember), watchlist: vi.fn().mockResolvedValue(watchlist), analysisHistory: vi.fn().mockResolvedValue(history) });
+    const api = apiWith({ session: vi.fn().mockResolvedValue(betaMember), chart: vi.fn(), watchlist: vi.fn().mockResolvedValue(watchlist), analysisHistory: vi.fn().mockResolvedValue(history) });
     show(api, '/app');
     expect(await screen.findByRole('button', { name: 'MSFT 선택' })).toBeVisible();
-    expect(api.analysisHistory).toHaveBeenCalledWith('MSFT');
+    await waitFor(() => expect(api.analysisHistory).toHaveBeenCalledWith('MSFT'));
+    fireEvent.click(screen.getByRole('button', { name: 'AI 브리핑' }));
     expect(await screen.findByRole('heading', { name: /MSFT · 매수 관망/ })).toBeVisible();
     expect(screen.queryByText('hidden')).not.toBeInTheDocument();
     fireEvent.change(screen.getByPlaceholderText('예: 005930.KS'), { target: { value: 'AAPL' } });
+    fireEvent.click(screen.getByRole('button', { name: '관심종목' }));
     fireEvent.click(screen.getByRole('button', { name: '종목 추가' }));
     await waitFor(() => expect(api.addWatchlist).toHaveBeenCalledWith('AAPL'));
     fireEvent.click(screen.getByRole('button', { name: 'MSFT 삭제' }));
@@ -84,7 +86,7 @@ describe('beta web routes', () => {
   });
 
   it('returns to login when a main-service call reports an expired session', async () => {
-    show(apiWith({ session: vi.fn().mockResolvedValue(betaMember), watchlist: vi.fn().mockRejectedValue(new ApiError(401)) }), '/app');
+    show(apiWith({ session: vi.fn().mockResolvedValue(betaMember), chart: vi.fn(), watchlist: vi.fn().mockRejectedValue(new ApiError(401)) }), '/app');
     expect(await screen.findByRole('button', { name: '카카오로 로그인' })).toBeVisible();
   });
 

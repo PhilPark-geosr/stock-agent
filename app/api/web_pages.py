@@ -18,6 +18,16 @@ def register_web_pages(app: FastAPI, directory: Path) -> None:
         return FileResponse(index, status_code=status_code, media_type='text/html',
                             headers={'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff'})
 
+    @app.get('/paper-sw.js', include_in_schema=False)
+    def paper_worker():
+        if not (directory / 'paper-sw.js').is_file(): raise HTTPException(404)
+        return FileResponse(directory / 'paper-sw.js', media_type='application/javascript',
+            headers={'Cache-Control': 'no-cache', 'Service-Worker-Allowed': '/'})
+
+    @app.get('/offline-shell.html', include_in_schema=False)
+    def offline_shell():
+        return page()
+
     @app.get('/login', include_in_schema=False)
     def login_page():
         return page()
@@ -41,6 +51,7 @@ def register_web_pages(app: FastAPI, directory: Path) -> None:
         return page()
 
     @app.get('/app', include_in_schema=False)
+    @app.get('/app/paper', include_in_schema=False)
     def application_page(request: Request, sessions: SessionService = Depends(get_session_service)):
         account = account_or_redirect(request, sessions)
         if isinstance(account, RedirectResponse):

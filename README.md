@@ -1,5 +1,17 @@
 # Stock Agent
 
+## 모의투자 개인 파일럿
+
+`/app/paper`에서 연습 시작·매수·매도·평가·기록·새 연습을 사용할 수 있습니다. [구현·테스트 계획 HTML](design/paper_trading_pilot_plan.html), [파일럿 정책·설계 보완](design/paper_trading_pilot_design.md)을 먼저 확인하세요.
+
+- `.env`의 `PAPER_TRADING_ENABLED=true`, `KIS_APP_KEY`, `KIS_APP_SECRET`을 로컬에 설정하고 서버를 재시작합니다. 기본값은 비활성입니다. 키는 저장소에 커밋하지 않습니다.
+- 한국투자증권의 개인 시세 이용 자격과 조건을 확인해야 합니다. 이 코드는 시세만 조회하고 실제 주문·증권 계좌 매매 API를 호출하지 않습니다.
+- `cd web` 후 `npm ci`, `npm run build`로 화면과 오프라인 앱 셸을 생성합니다. 기존 FastAPI 실행 방법을 사용합니다. 기기 보관·서비스 워커는 HTTPS 또는 localhost에서 동작합니다.
+- 파일럿은 수수료·세금·배당 제외, 정수 수량·이동평균 취득 원가, 국내 정규장 즉시 전량 체결입니다. 60초를 넘은 가격은 매매·평가에 사용하지 않습니다.
+- 새 연습의 종료 평가에 실패하면 기존 연습을 유지합니다. 장외·오래된 시세 때문에 보유분이 있는 연습의 종료가 제한될 수 있습니다.
+- `pytest -q`, `cd web && npm test`로 회귀를 검증합니다. 브라우저 테스트는 `npm run test:e2e`입니다. 설치된 Chrome을 사용하려면 `PLAYWRIGHT_CHANNEL=chrome`, Python 실행 경로를 지정하려면 `E2E_PYTHON`을 설정합니다. 녹화에는 `npx playwright install ffmpeg`가 필요합니다.
+- 브라우저 테스트는 격리된 DB와 테스트 가격을 사용합니다. 영상은 `artifacts/paper-trading/browser/`에 저장하며 실제 Android 녹화와 구분합니다. `python tools/paper_report.py`로 HTML 계획서·영상 보고서를 생성합니다.
+
 ## React 웹: 초대 등록과 공통 분석·알림 화면
 
 새 웹 화면은 **React·TypeScript·Vite**로 구성됩니다. 카카오 로그인, 운영자 초대 발급, 초대 등록과 베타 이용 권한 확인, 관심종목 관리·검색, 저장된 최신 공통 분석과 이력·상세 조회, 수동 분석, 사용자 알림 조건 관리, 카카오 알림 연결·해제를 제공합니다. 기존 Electron은 유지되며 일반 서비스 API에는 동일한 베타 권한 검사가 적용됩니다. 개인 API 키와 Capacitor Android 패키징은 이번 범위에서 제외합니다. 기능별 수용 기준은 [Electron 사용자 기능의 웹 이전 요구사항](design/web_electron_feature_parity_requirements.md)에 있습니다.
@@ -263,3 +275,6 @@ npm test
 관심종목 등록·알림 대상 선택·저장 브리핑 검색에서 공통 검색과 정렬을 사용합니다. 기준정보 갱신은 독립 기능이며 자동 실행은 기본 비활성입니다. 공급자 키와 운영 정책 확인이 필요합니다.
 
 [API 요청 예제·DB 이관·공급자 제약·남은 정책](docs/stock_search_operations.md)을 먼저 확인하세요.
+### 차트와 모의투자 화면 연결
+
+`/app?section=chart&symbol=005930.KS`에서 본인의 관심 종목 차트를 확인할 수 있습니다. 네 메뉴 공통 탐색으로 관심종목·차트·AI 브리핑·모의투자를 이동하며, 차트의 가상 매수·매도 버튼은 같은 종목의 입력 화면을 엽니다. yfinance 차트의 지연 종가는 가상 체결에 사용하지 않습니다. 매매 시세·자격은 기존 모의투자 API에서 다시 확인합니다. 설계 및 검증 범위: [차트 통합](design/paper_trading_chart_integration.md).

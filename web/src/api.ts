@@ -50,12 +50,21 @@ export interface NotificationConnection {
   connection_id: number | null;
 }
 
+export type ChartPeriod = '1mo' | '3mo' | '6mo' | '1y' | '5y';
+export type ChartInterval = '1d' | '1wk' | '1mo';
+export interface ChartBar { time: string; open: number; high: number; low: number; close: number; volume: number }
+export interface ChartData {
+  symbol: string; period: ChartPeriod; interval: ChartInterval;
+  data_time: string; source: string; delayed: boolean; records: ChartBar[];
+}
+
 export interface WebApi {
   session(): Promise<Session>;
   login(signal?: AbortSignal): Promise<Session>;
   logout(): Promise<void>;
   issue(): Promise<Invitation>;
   redeem(code: string): Promise<Session>;
+  chart(symbol: string, period: ChartPeriod, interval: ChartInterval, signal?: AbortSignal): Promise<ChartData>;
   watchlist(): Promise<WatchlistItem[]>;
   addWatchlist(symbol: string): Promise<WatchlistItem>;
   removeWatchlist(symbol: string): Promise<void>;
@@ -232,6 +241,10 @@ export function createApi(options: ApiOptions = {}): WebApi {
         body: JSON.stringify({ code }),
       });
       return expectJson<Session>(response);
+    },
+
+    async chart(symbol, period, interval, signal) {
+      return expectJson<ChartData>(await request(`/stocks/${encodeURIComponent(symbol)}/chart?period=${period}&interval=${interval}`, { credentials: 'same-origin', signal }));
     },
 
     async watchlist() {

@@ -8,6 +8,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from app.core.database import Base
 from app.domain import briefing_records  # noqa: F401 — register briefing metadata
 from app.domain import catalog  # noqa: F401 — register catalog metadata
+from app.domain import paper_records  # noqa: F401 — register pilot aggregate metadata
 
 
 def utc_now() -> datetime:

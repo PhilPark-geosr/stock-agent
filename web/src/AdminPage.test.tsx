@@ -12,7 +12,7 @@ function apiWith(issue: WebApi['issue']): WebApi {
     logout: vi.fn().mockResolvedValue(undefined),
     issue,
     redeem: vi.fn(),
-    watchlist: vi.fn(),
+    chart: vi.fn(), watchlist: vi.fn(),
     addWatchlist: vi.fn(),
     removeWatchlist: vi.fn(),
     analysisHistory: vi.fn(),

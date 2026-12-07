@@ -9,6 +9,7 @@ from typing import Callable
 from cryptography.fernet import Fernet
 from sqlalchemy.orm import Session
 
+from app.application.charts import ChartService
 from app.application.analysis_graph import MainAnalysisAgent
 from app.application.custom_rule_agent import CustomRuleAgent, LangGraphCustomRuleAgent
 from app.application.system_alerts import NoOpSystemAlertDispatcher, SystemAlertDispatcher
@@ -127,6 +128,17 @@ def build_user_alert_dispatcher(db: Session):
 
 def get_market_data_provider() -> MarketDataProvider:
     return YFinanceMarketDataProvider()
+
+
+def build_chart_service(db: Session) -> ChartService:
+    return ChartService(
+        SqlAlchemyWatchlistRepository(db),
+        # 5 years of daily history needs up to ~1,300 sessions. Keep all
+        # supported ranges rather than the analysis provider's 60-bar tail.
+        lambda period, interval: YFinanceMarketDataProvider(
+            period=period, interval=interval, max_records=1400, preserve_timezone=True
+        ),
+    )
 
 
 def get_default_custom_rule_agent() -> CustomRuleAgent:

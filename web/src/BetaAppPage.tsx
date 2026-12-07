@@ -1,9 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { ChartTradingActions } from './components/ChartTradingActions';
 import { ApiError, type AnalysisHistoryItem, type AnalysisResult, type Session, type WatchlistItem, type WebApi } from './api';
 import { WatchlistPanel } from './components/WatchlistPanel';
 import { AnalysisPanel, AnalysisHistoryPanel } from './components/AnalysisPanels';
 import { AlertConditionsPanel } from './components/AlertConditionsPanel';
 import { NotificationConnectionPanel } from './components/NotificationConnectionPanel';
+import { BottomNavigation, type AppSection } from './components/BottomNavigation';
+import { ChartPanel } from './components/ChartPanel';
+import { WatchlistSymbolPicker } from './components/WatchlistSymbolPicker';
 import { TestNotificationButton } from './components/TestNotificationButton';
 
 interface Props {
@@ -14,6 +19,15 @@ interface Props {
 }
 
 export function BetaAppPage({ api, session, onLogout, onSessionExpired }: Props) {
+  const [params, setParams] = useSearchParams();
+  const navigate = useNavigate();
+  const section: AppSection = params.get('section') === 'chart' ? 'chart' : params.get('section') === 'briefing' ? 'briefing' : 'watchlist';
+  function setSection(next: AppSection) {
+    const query = new URLSearchParams(params);
+    if (selectedSymbol) query.set('symbol', selectedSymbol);
+    if (next === 'paper') { query.delete('section'); navigate('/app/paper?' + query); return; }
+    query.set('section', next); setParams(query);
+  }
   const [items, setItems] = useState<WatchlistItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [adding, setAdding] = useState(false);
@@ -37,10 +51,11 @@ export function BetaAppPage({ api, session, onLogout, onSessionExpired }: Props)
     setMessage(error instanceof ApiError && error.status === 403 ? '이 기능에는 베타 이용 권한이 필요합니다.' : fallback);
   }
 
-  function chooseSymbol(symbol: string | null) {
+  function chooseSymbol(symbol: string | null, persist = true) {
     selectedSymbolRef.current = symbol;
     detailRequestRef.current += 1;
     setSelectedSymbol(symbol);
+    if (persist) setParams(current => { const next = new URLSearchParams(current); if (symbol) next.set('symbol', symbol); else next.delete('symbol'); return next; }, { replace: true });
     setDetail(null);
     setDetailLoading(null);
     setHistory([]);
@@ -54,7 +69,7 @@ export function BetaAppPage({ api, session, onLogout, onSessionExpired }: Props)
     api.watchlist().then(rows => {
       if (!active) return;
       setItems(rows);
-      chooseSymbol(rows[0]?.symbol ?? null);
+      chooseSymbol(rows.find(row => row.symbol === params.get('symbol'))?.symbol ?? rows[0]?.symbol ?? null, false);
     }, error => { if (active) handleError(error, '관심 종목을 불러오지 못했습니다.'); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
@@ -89,6 +104,11 @@ export function BetaAppPage({ api, session, onLogout, onSessionExpired }: Props)
     }).finally(() => { if (active && selectedSymbolRef.current === target) setHistoryLoading(false); });
     return () => { active = false; };
   }, [api, selectedSymbol]);
+
+  useEffect(() => {
+    const requested = params.get('symbol');
+    if (!loading && requested && requested !== selectedSymbol && items.some(row => row.symbol === requested)) chooseSymbol(requested);
+  }, [params.get('symbol'), loading]);
 
   async function loadMoreHistory() {
     if (!selectedSymbol || historyLoading) return;
@@ -181,20 +201,28 @@ export function BetaAppPage({ api, session, onLogout, onSessionExpired }: Props)
   }
 
   return <main className="page-shell beta-page">
-    <section className="service-intro" aria-labelledby="service-title"><div><p className="eyebrow">PRIVATE BETA</p><h1 id="service-title">내 관심 종목</h1>
-      <p className="lead">관심 종목의 공통 분석과 알림 조건을 확인하세요.</p></div>
+    <section className="service-intro" aria-labelledby="service-title"><div><p className="eyebrow">PRIVATE BETA</p><h1 id="service-title">{section === 'watchlist' ? '내 관심 종목' : section === 'chart' ? '차트' : 'AI 브리핑'}</h1>
+      <p className="lead">관심종목의 흐름을 차트와 AI 브리핑으로 확인하세요.</p></div>
       <div className="account-card"><span>내 계정</span><strong>{session.id}</strong><button className="text-button" type="button" onClick={onLogout}>로그아웃</button></div></section>
-    <nav className="beta-nav" aria-label="서비스 화면"><a href="#watchlist-area">관심 종목</a><a href="#analysis-area">공통 분석</a><a href="#history-area">분석 이력</a><a href="#conditions-area">알림 조건</a><a href="#notification-area">카카오 알림</a></nav>
+    <BottomNavigation value={section} onChange={setSection} />
     {message && <p className={message.includes('저장되었습니다') ? 'notice' : 'notice error'} role={message.includes('저장되었습니다') ? 'status' : 'alert'}>{message}</p>}
     {historyWarning && <p className="notice error" role="alert">{historyWarning}</p>}
+    <div hidden={section !== 'watchlist'}>
     <div id="watchlist-area"><WatchlistPanel items={items} selectedSymbol={selectedSymbol} loading={loading} adding={adding} removing={removing} onAdd={addWatchlist} onSelect={chooseSymbol} onRemove={removeWatchlist} /></div>
-    <div id="analysis-area"><AnalysisPanel symbol={selectedSymbol} detail={detail} latestId={history[0]?.id ?? null} loading={historyLoading || detailLoading !== null} running={running} onRun={runAnalysis} /></div>
-    <div id="history-area"><AnalysisHistoryPanel symbol={selectedSymbol} items={history} selectedId={detail?.id ?? null} loading={historyLoading} detailLoading={detailLoading} hasMore={hasMoreHistory} onSelect={showDetail} onLatest={() => { if (history[0]) showDetail(history[0]); }} onMore={loadMoreHistory} /></div>
+    {selectedSymbol && <div className="watchlist-actions"><strong>{selectedSymbol}</strong><button type="button" className="secondary-button" onClick={() => setSection('chart')}>차트 보기</button><button type="button" className="secondary-button" onClick={() => setSection('briefing')}>AI 브리핑 보기</button></div>}
     <div id="conditions-area"><AlertConditionsPanel key={conditionRevision} api={api} selectedSymbol={selectedSymbol} onSessionExpired={onSessionExpired} /></div>
     <div id="notification-area">
       <NotificationConnectionPanel api={api} onSessionExpired={onSessionExpired}>
         <TestNotificationButton api={api} onSessionExpired={onSessionExpired} />
       </NotificationConnectionPanel>
+    </div>
+    </div>
+    {section === 'chart' && <ChartPanel api={api} items={items} symbol={selectedSymbol} onSelect={chooseSymbol} onSessionExpired={onSessionExpired} onWatchlist={() => setSection('watchlist')} />}
+    {section === 'chart' && selectedSymbol && <ChartTradingActions symbol={selectedSymbol} onSessionExpired={onSessionExpired} />}
+    <div hidden={section !== 'briefing'}>
+    <div className="briefing-heading"><h2>AI 브리핑</h2><WatchlistSymbolPicker items={items} value={selectedSymbol} onChange={chooseSymbol} /></div>
+    <div id="analysis-area"><AnalysisPanel symbol={selectedSymbol} detail={detail} latestId={history[0]?.id ?? null} loading={historyLoading || detailLoading !== null} running={running} onRun={runAnalysis} /></div>
+    <div id="history-area"><AnalysisHistoryPanel symbol={selectedSymbol} items={history} selectedId={detail?.id ?? null} loading={historyLoading} detailLoading={detailLoading} hasMore={hasMoreHistory} onSelect={showDetail} onLatest={() => { if (history[0]) showDetail(history[0]); }} onMore={loadMoreHistory} /></div>
     </div>
   </main>;
 }

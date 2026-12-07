@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import { AdminPage } from './AdminPage';
 import { BetaAppPage } from './BetaAppPage';
+import { PaperTradingPage } from './PaperTradingPage';
+import { clearPaperCaches } from './paperCache';
 import { InvitePage } from './InvitePage';
 import { ApiError, type Session, type WebApi } from './api';
 
@@ -58,6 +60,7 @@ function LoginPage({ api, onLogin }: { api: WebApi; onLogin: (session: Session) 
 }
 
 export function App({ api }: AppProps) {
+  useEffect(() => { if ('serviceWorker' in navigator) void navigator.serviceWorker.register('/paper-sw.js').catch(() => {}); }, []);
   const [state, setState] = useState<SessionState>({ status: 'loading' });
   const [logoutError, setLogoutError] = useState<string | null>(null);
   const navigate = useNavigate();
@@ -65,11 +68,16 @@ export function App({ api }: AppProps) {
   useEffect(() => {
     let active = true;
     api.session().then(
-      session => { if (active) setState({ status: 'authenticated', session }); },
+      session => { if (active) { try { localStorage.setItem('stock-agent-offline-session', JSON.stringify(session)); } catch { /* Storage may be disabled; online login remains available. */ } setState({ status: 'authenticated', session }); } },
       error => {
         if (!active) return;
-        if (error instanceof ApiError && error.status === 401) setState({ status: 'anonymous' });
-        else setState({ status: 'error', message: '세션을 확인하지 못했습니다. 연결을 확인한 뒤 새로고침해 주세요.' });
+        if (error instanceof ApiError && error.status === 401) { void clearPaperCaches().catch(() => {}); setState({ status: 'anonymous' }); }
+        else {
+          let previous: Session | null = null;
+          try { previous = JSON.parse(localStorage.getItem('stock-agent-offline-session') || 'null'); } catch { /* No cached session. */ }
+          if (!(error instanceof ApiError) && previous?.has_beta_access && location.pathname === '/app/paper') setState({ status: 'authenticated', session: previous });
+          else setState({ status: 'error', message: '세션을 확인하지 못했습니다. 연결을 확인한 뒤 새로고침해 주세요.' });
+        }
       },
     );
     return () => { active = false; };
@@ -79,10 +87,12 @@ export function App({ api }: AppProps) {
     setLogoutError(null);
     try {
       await api.logout();
+      await clearPaperCaches().catch(() => setLogoutError('로그아웃했지만 기기 보관 자료를 모두 지우지 못했습니다. 브라우저 저장 공간을 확인해 주세요.'));
       setState({ status: 'anonymous' });
       navigate('/login', { replace: true });
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) {
+        await clearPaperCaches().catch(() => {});
         setState({ status: 'anonymous' });
         navigate('/login', { replace: true });
         return;
@@ -92,6 +102,7 @@ export function App({ api }: AppProps) {
   }
 
   function sessionExpired() {
+    void clearPaperCaches().catch(() => {});
     setState({ status: 'anonymous' });
     navigate('/login', { replace: true });
   }
@@ -107,6 +118,7 @@ export function App({ api }: AppProps) {
       <Route path="/login" element={<Navigate replace to={defaultPath} />} />
       <Route path="/invite" element={session.has_beta_access ? <Navigate replace to="/app" /> : <InvitePage api={api} session={session} onRedeemed={next => setState({ status: 'authenticated', session: next })} onLogout={logout} onSessionExpired={sessionExpired} />} />
       <Route path="/app" element={session.has_beta_access ? <BetaAppPage api={api} session={session} onLogout={logout} onSessionExpired={sessionExpired} /> : <Navigate replace to="/invite" />} />
+      <Route path="/app/paper" element={session.has_beta_access ? <PaperTradingPage owner={session.id} onSessionExpired={sessionExpired} /> : <Navigate replace to="/invite" />} />
       <Route path="/admin" element={session.is_operator ? <AdminPage api={api} session={session} onLogout={logout} onSessionExpired={sessionExpired} /> : <Navigate replace to={defaultPath} />} />
       <Route path="*" element={<Navigate replace to={defaultPath} />} />
     </Routes>;

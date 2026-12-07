@@ -17,6 +17,7 @@ dependencies = [
     "sqlalchemy>=2.0,<3.0",
     "uvicorn[standard]>=0.30,<1.0",
     "yfinance>=0.2,<1.0",
+    "websockets>=15,<17",
 ]
 
 [dependency-groups]
