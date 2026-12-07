@@ -1,5 +1,7 @@
 # 가상 매수 — 코드 매핑을 위한 클래스 상세 초안
 
+> 파일럿 구현 보완: [사이클 1 설계·검증 기록](paper_trading_pilot_design.md). 기존 협력에 선택적 `reason` 인자를 연결하고, 체결 시계는 투자 연습에 주입한다. Outcome의 value/error와 원자적 자산·결과 보존을 구체화했으며 파일럿 한정 계산 정책을 적용한다.
+
 - 작성일: 2026-11-16
 - 대상: UC-PT-02 정상·현금 부족·가격 실패 시나리오
 - 근거: [매수 시퀀스](paper_trading_buy_sequence.md), [책임 중심 클래스 초안](paper_trading_buy_class_design.md)

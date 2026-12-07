@@ -19,10 +19,12 @@ class YFinanceMarketDataProvider(MarketDataProvider):
         period: str = "3mo",
         interval: str = "1d",
         max_records: int = 60,
+        preserve_timezone: bool = False,
     ) -> None:
         self.period = period
         self.interval = interval
         self.max_records = max_records
+        self.preserve_timezone = preserve_timezone
 
     def fetch(self, symbol: str) -> MarketDataSnapshot:
         try:
@@ -56,7 +58,7 @@ class YFinanceMarketDataProvider(MarketDataProvider):
 
         records = [
             OHLCVRecord(
-                time=_coerce_datetime(index_value),
+                time=_coerce_datetime(index_value, preserve_timezone=self.preserve_timezone),
                 open=_finite_float(row["Open"]),
                 high=_finite_float(row["High"]),
                 low=_finite_float(row["Low"]),
@@ -111,7 +113,7 @@ def _build_indicators(history: Any) -> MarketIndicators:
     )
 
 
-def _coerce_datetime(value: Any) -> datetime:
+def _coerce_datetime(value: Any, *, preserve_timezone: bool = False) -> datetime:
     if hasattr(value, "to_pydatetime"):
         result = value.to_pydatetime()
     elif isinstance(value, datetime):
@@ -121,6 +123,8 @@ def _coerce_datetime(value: Any) -> datetime:
 
     if result.tzinfo is None:
         return result.replace(tzinfo=timezone.utc)
+    if preserve_timezone:
+        return result
     return result.astimezone(timezone.utc)
 
 

@@ -13,6 +13,9 @@ from app.api.web_auth import router as web_auth_router
 from app.api.web_pages import register_web_pages
 from app.api.briefings import router as briefing_router
 from app.api.securities import router as securities_router
+from app.api.charts import router as charts_router
+from app.api.paper_trading import router as paper_router
+from app.integrations.paper_prices import build_paper_prices
 from app.core.catalog_runtime import catalog_loop
 from app.core.briefing_runtime import briefing_loop
 from app.core.database import SessionLocal, init_db
@@ -27,7 +30,8 @@ logger = logging.getLogger(__name__)
 
 
 @asynccontextmanager
-async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+async def lifespan(api: FastAPI) -> AsyncIterator[None]:
+    api.state.paper_prices = build_paper_prices(os.getenv('PAPER_PRICE_MODE', 'kis_realtime'))
     init_db()
     logger.info("Runtime user alert evaluation and delivery initialized")
 
@@ -45,6 +49,9 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         catalog_task = asyncio.create_task(catalog_loop(SessionLocal))
 
     yield
+
+    if api.state.paper_prices.close is not None:
+        await asyncio.to_thread(api.state.paper_prices.close)
 
     if catalog_task is not None:
         catalog_task.cancel()
@@ -78,6 +85,8 @@ def create_app(*, web_dist: Path | None = None) -> FastAPI:
     register_web_pages(api, web_dist if web_dist is not None else Path(__file__).resolve().parents[1] / "web" / "dist")
     api.include_router(briefing_router)
     api.include_router(securities_router)
+    api.include_router(paper_router)
+    api.include_router(charts_router)
     return api
 
 

@@ -1,5 +1,7 @@
 # 모의투자 Inception
 
+> 구현 사이클: [파일럿 정책·OOA 보완·OOD 추적](paper_trading_pilot_design.md), [표 중심 구현·테스트 계획](paper_trading_pilot_plan.html). 정식 요구사항과 파일럿 한정 정책을 구분한다.
+
 - 상태: Inception 초안. 합의된 목적·범위와 추가 검토할 제안을 구분한다. 단계 완료를 선언하지 않는다.
 - 갱신일: 2026-10-26
 - 이슈: [#44](https://github.com/PhilPark-geosr/stock-agent/issues/44)

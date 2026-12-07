@@ -1,4 +1,6 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render as baseRender, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+const render = (ui: React.ReactNode) => baseRender(<MemoryRouter>{ui}</MemoryRouter>);
 import { describe, expect, it, vi } from 'vitest';
 import { BetaAppPage } from './BetaAppPage';
 import { ApiError, type AnalysisHistoryItem, type WebApi } from './api';
@@ -9,7 +11,7 @@ const msftHistory: AnalysisHistoryItem[] = [{ id: 1, symbol: 'MSFT', analyzed_at
 function apiWith(history: WebApi['analysisHistory']): WebApi {
   return {
     session: vi.fn(), login: vi.fn(), logout: vi.fn(), issue: vi.fn(), redeem: vi.fn(),
-    watchlist: vi.fn().mockResolvedValue([{ id: 1, symbol: 'MSFT', created_at: '' }, { id: 2, symbol: 'AAPL', created_at: '' }]),
+    chart: vi.fn(), watchlist: vi.fn().mockResolvedValue([{ id: 1, symbol: 'MSFT', created_at: '' }, { id: 2, symbol: 'AAPL', created_at: '' }]),
     addWatchlist: vi.fn(), removeWatchlist: vi.fn(), analysisHistory: history, analysisDetail: vi.fn(),
     runAnalysis: vi.fn(), alertConditions: vi.fn().mockResolvedValue([]), addAlertCondition: vi.fn(),
     removeAlertCondition: vi.fn(), notificationConnection: vi.fn().mockResolvedValue({ connected: false, connection_id: null }),
@@ -45,6 +47,7 @@ describe('saved analysis selection', () => {
     render(<BetaAppPage api={api} session={session} onLogout={vi.fn()} onSessionExpired={vi.fn()} />);
 
     fireEvent.click(await screen.findByRole('button', { name: 'AAPL 선택' }));
+    fireEvent.click(screen.getByRole('button', { name: 'AI 브리핑' }));
     const nextDetail = await screen.findByText('AAPL stored result');
     expect(nextDetail.closest('button')).toBeEnabled();
     fireEvent.click(nextDetail.closest('button')!);
@@ -79,6 +82,7 @@ describe('saved analysis selection', () => {
     render(<BetaAppPage api={api} session={session} onLogout={vi.fn()} onSessionExpired={vi.fn()} />);
     expect(await screen.findByText(/저장된 분석이 없습니다/)).toBeInTheDocument();
     expect(api.runAnalysis).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'AI 브리핑' }));
     fireEvent.click(screen.getByRole('button', { name: '수동 분석 실행' }));
     expect(await screen.findByText('새 근거')).toBeInTheDocument();
     expect(api.runAnalysis).toHaveBeenCalledWith('MSFT');
@@ -90,6 +94,7 @@ describe('saved analysis selection', () => {
     api.runAnalysis = vi.fn().mockResolvedValue(result);
     render(<BetaAppPage api={api} session={session} onLogout={vi.fn()} onSessionExpired={vi.fn()} />);
     await screen.findByText(/저장된 분석이 없습니다/);
+    fireEvent.click(screen.getByRole('button', { name: 'AI 브리핑' }));
     fireEvent.click(screen.getByRole('button', { name: '수동 분석 실행' }));
     expect(await screen.findByText('새 근거')).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent('공통 분석이 저장되었습니다');
