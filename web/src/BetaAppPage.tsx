@@ -9,6 +9,7 @@ import { NotificationConnectionPanel } from './components/NotificationConnection
 import { BottomNavigation, type AppSection } from './components/BottomNavigation';
 import { ChartPanel } from './components/ChartPanel';
 import { WatchlistSymbolPicker } from './components/WatchlistSymbolPicker';
+import { TestNotificationButton } from './components/TestNotificationButton';
 
 interface Props {
   api: WebApi;
@@ -210,7 +211,11 @@ export function BetaAppPage({ api, session, onLogout, onSessionExpired }: Props)
     <div id="watchlist-area"><WatchlistPanel items={items} selectedSymbol={selectedSymbol} loading={loading} adding={adding} removing={removing} onAdd={addWatchlist} onSelect={chooseSymbol} onRemove={removeWatchlist} /></div>
     {selectedSymbol && <div className="watchlist-actions"><strong>{selectedSymbol}</strong><button type="button" className="secondary-button" onClick={() => setSection('chart')}>차트 보기</button><button type="button" className="secondary-button" onClick={() => setSection('briefing')}>AI 브리핑 보기</button></div>}
     <div id="conditions-area"><AlertConditionsPanel key={conditionRevision} api={api} selectedSymbol={selectedSymbol} onSessionExpired={onSessionExpired} /></div>
-    <div id="notification-area"><NotificationConnectionPanel api={api} onSessionExpired={onSessionExpired} /></div>
+    <div id="notification-area">
+      <NotificationConnectionPanel api={api} onSessionExpired={onSessionExpired}>
+        <TestNotificationButton api={api} onSessionExpired={onSessionExpired} />
+      </NotificationConnectionPanel>
+    </div>
     </div>
     {section === 'chart' && <ChartPanel api={api} items={items} symbol={selectedSymbol} onSelect={chooseSymbol} onSessionExpired={onSessionExpired} onWatchlist={() => setSection('watchlist')} />}
     {section === 'chart' && selectedSymbol && <ChartTradingActions symbol={selectedSymbol} onSessionExpired={onSessionExpired} />}
